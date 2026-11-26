@@ -68,19 +68,6 @@ async function dispatchOptionalNotification(submission) {
   }
 }
 
-const DEMO_SUBMISSIONS = [
-  {
-    id: 'sub-demo-1',
-    type: 'trial',
-    name: 'Jānis Bērziņš (Demo)',
-    phone: '+371 29000000',
-    email: 'janis@demo.lv',
-    message: 'Bērnam 7 gadi, vēlamies izmēģināt karatē treniņu.',
-    createdAt: new Date(Date.now() - 3600000).toISOString(),
-    status: 'new',
-  },
-];
-
 export default async function handler(req, res) {
   setApiHeaders(req, res);
 
@@ -94,7 +81,7 @@ export default async function handler(req, res) {
       const session = await requireAdmin(req, res);
       if (!session) return;
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, DEMO_SUBMISSIONS);
+      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
       return res.status(200).json({ success: true, submissions });
     }
 
@@ -160,7 +147,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'Nederīgs ID vai statuss.' });
       }
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, DEMO_SUBMISSIONS);
+      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
       const updated = submissions.map((item) => (String(item.id) === String(id) ? { ...item, status } : item));
       await saveCloudData(SUBMISSIONS_KEY, updated);
 
@@ -177,7 +164,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'ID ir obligāts.' });
       }
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, DEMO_SUBMISSIONS);
+      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
       const updated = submissions.filter((item) => String(item.id) !== String(id));
       await saveCloudData(SUBMISSIONS_KEY, updated);
 
