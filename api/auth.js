@@ -58,6 +58,20 @@ export default async function handler(req, res) {
       }
 
       if (action === 'setup') {
+        // Public first-run setup must never override credentials that are already
+        // configured in the environment (Vercel env vars) — otherwise anyone could
+        // claim the admin panel on a fresh/preview deployment.
+        const envCredentialConfigured = Boolean(
+          (process.env.ADMIN_PASSWORD || '').trim() || (process.env.ADMIN_PASSWORD_HASH || '').trim()
+        );
+        if (envCredentialConfigured) {
+          return res.status(403).json({
+            success: false,
+            message:
+              'Administratora parole jau ir iestatīta servera vidē (ADMIN_PASSWORD). Piesakieties ar to.',
+          });
+        }
+
         const existing = await getConfiguredCredential();
         if (existing) {
           return res.status(403).json({
@@ -82,7 +96,13 @@ export default async function handler(req, res) {
 
         const { salt, hash } = hashPasswordScrypt(newPass);
         const record = { salt, hash, version: 1, updatedAt: new Date().toISOString() };
-        await saveCloudData(PASS_HASH_KEY, record);
+        const stored = await saveCloudData(PASS_HASH_KEY, record);
+        if (!stored) {
+          return res.status(503).json({
+            success: false,
+            message: 'Neizdevās saglabāt paroli datubāzē. Lūdzu, mēģiniet vēlreiz.',
+          });
+        }
 
         const token = await createSessionToken(record.version);
         appendSessionCookie(req, res, token);
@@ -163,12 +183,18 @@ export default async function handler(req, res) {
 
         const nextVersion = Number(currentCheck.version || 1) + 1;
         const { salt, hash } = hashPasswordScrypt(newPassword);
-        await saveCloudData(PASS_HASH_KEY, {
+        const stored = await saveCloudData(PASS_HASH_KEY, {
           salt,
           hash,
           version: nextVersion,
           updatedAt: new Date().toISOString(),
         });
+        if (!stored) {
+          return res.status(503).json({
+            success: false,
+            message: 'Neizdevās saglabāt jauno paroli datubāzē. Vecā parole joprojām ir spēkā.',
+          });
+        }
 
         const token = await createSessionToken(nextVersion);
         appendSessionCookie(req, res, token);
@@ -187,7 +213,13 @@ export default async function handler(req, res) {
           });
         }
 
-        await saveCloudData(NOTIFICATION_EMAIL_KEY, email);
+        const stored = await saveCloudData(NOTIFICATION_EMAIL_KEY, email);
+        if (!stored) {
+          return res.status(503).json({
+            success: false,
+            message: 'Neizdevās saglabāt e-pasta adresi datubāzē. Lūdzu, mēģiniet vēlreiz.',
+          });
+        }
         return res.status(200).json({ success: true, notificationEmail: email });
       }
 

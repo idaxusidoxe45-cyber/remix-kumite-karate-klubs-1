@@ -1,9 +1,120 @@
 const memoryStore = new Map();
+// Hash emulation for the RAM-only fallback (local dev / preview without Upstash).
+const memoryHashes = new Map();
 
 const cleanEnv = (v) => (v ? String(v).trim().replace(/^["']|["']$/g, '') : '');
 
 export function isKvConfigured() {
   return Boolean(cleanEnv(process.env.UPSTASH_REDIS_REST_URL) && cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN));
+}
+
+/**
+ * Single low-level Upstash REST call.
+ * Returns `{ configured: false }` when Upstash env vars are absent (RAM-only mode),
+ * `{ configured: true, ok: true, result }` on success and
+ * `{ configured: true, ok: false, status }` when the write/read really failed.
+ */
+async function kvCall(path, { method = 'GET', body } = {}) {
+  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
+  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
+
+  if (!KV_URL || !KV_TOKEN) {
+    return { configured: false, ok: false, result: null };
+  }
+
+  try {
+    const res = await fetch(`${KV_URL}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${KV_TOKEN}`,
+        ...(body !== undefined ? { 'Content-Type': 'text/plain; charset=utf-8' } : {}),
+      },
+      ...(body !== undefined ? { body } : {}),
+    });
+
+    if (!res.ok) {
+      console.error('KV command failed:', path.split('/')[1], res.status);
+      return { configured: true, ok: false, status: res.status, result: null };
+    }
+
+    const json = await res.json().catch(() => ({}));
+    return { configured: true, ok: true, result: json?.result ?? null };
+  } catch (error) {
+    console.error('KV command error:', path.split('/')[1], error);
+    return { configured: true, ok: false, error, result: null };
+  }
+}
+
+/**
+ * Executes one command through Upstash's JSON-array endpoint (`POST <url>` with
+ * `[[CMD, ...args]]`). Used for hash commands so that record values (JSON with `/`,
+ * `:`, base64 URLs) never have to survive URL path encoding.
+ */
+async function kvExec(args) {
+  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
+  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
+
+  if (!KV_URL || !KV_TOKEN) {
+    return { configured: false, ok: false, result: null };
+  }
+
+  try {
+    const res = await fetch(KV_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${KV_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([args]),
+    });
+
+    if (!res.ok) {
+      console.error('KV exec failed:', args[0], res.status);
+      return { configured: true, ok: false, status: res.status, result: null };
+    }
+
+    const json = await res.json().catch(() => null);
+    const entry = Array.isArray(json) ? json[0] : json;
+    if (entry && typeof entry === 'object' && entry.error) {
+      console.error('KV exec error:', args[0], entry.error);
+      return { configured: true, ok: false, result: null };
+    }
+    const result = entry && typeof entry === 'object' ? entry.result ?? null : entry ?? null;
+    return { configured: true, ok: true, result };
+  } catch (error) {
+    console.error('KV exec error:', args[0], error);
+    return { configured: true, ok: false, error, result: null };
+  }
+}
+
+/**
+ * Hash command with a transport fallback: the path form Upstash documents
+ * (`POST /hset/{key}/{field}` with the raw value as the body, same style the app
+ * already uses for `set`) and, if that is rejected, the JSON-array form.
+ */
+async function kvHash(cmd, key, field, valueJson) {
+  const name = cmd.toLowerCase();
+  const path = `/${name}/${encodeURIComponent(key)}${field === undefined ? '' : `/${encodeURIComponent(field)}`}`;
+  const isWrite = valueJson !== undefined || cmd === 'HDEL';
+
+  const primary = await kvCall(
+    path,
+    isWrite
+      ? { method: 'POST', ...(valueJson !== undefined ? { body: valueJson } : {}) }
+      : { method: 'GET' }
+  );
+  if (primary.ok || !primary.configured) return primary;
+
+  const args = [cmd, key];
+  if (field !== undefined) args.push(field);
+  if (isWrite) args.push(valueJson);
+  const fallback = await kvExec(args);
+  return fallback.ok ? fallback : primary;
+}
+
+function getMemoryHash(hashKey) {
+  if (!memoryHashes.has(hashKey)) memoryHashes.set(hashKey, new Map());
+  return memoryHashes.get(hashKey);
 }
 
 function unwrapUpstashValue(rawResult, fallback) {
@@ -23,49 +134,104 @@ function unwrapUpstashValue(rawResult, fallback) {
 }
 
 export async function getCloudData(key, fallback) {
-  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
-  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
-
-  if (KV_URL && KV_TOKEN) {
-    try {
-      const res = await fetch(`${KV_URL}/get/${encodeURIComponent(key)}`, {
-        headers: { Authorization: `Bearer ${KV_TOKEN}` },
-      });
-      if (res.ok) {
-        const json = await res.json();
-        return unwrapUpstashValue(json.result, fallback);
-      }
-    } catch (e) {
-      console.error('KV get error:', key, e);
-    }
+  const res = await kvCall(`/get/${encodeURIComponent(key)}`);
+  if (res.configured && res.ok) {
+    return unwrapUpstashValue(res.result, fallback);
   }
-
   return memoryStore.has(key) ? memoryStore.get(key) : fallback;
 }
 
+/**
+ * Persists a JSON value.
+ * @returns {Promise<boolean>} `true` when the value was definitely persisted
+ * (including the intentional RAM-only mode), `false` when Upstash is configured
+ * but the write failed — callers must NOT report success in that case.
+ */
 export async function saveCloudData(key, value) {
   memoryStore.set(key, value);
 
-  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
-  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
+  if (!isKvConfigured()) return true;
 
-  if (KV_URL && KV_TOKEN) {
-    try {
-      const res = await fetch(`${KV_URL}/set/${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${KV_TOKEN}`,
-          'Content-Type': 'text/plain; charset=utf-8',
-        },
-        body: JSON.stringify(value),
-      });
-      if (!res.ok) {
-        console.error('KV set failed:', key, res.status);
-      }
-    } catch (e) {
-      console.error('KV set error:', key, e);
-    }
+  const res = await kvCall(`/set/${encodeURIComponent(key)}`, {
+    method: 'POST',
+    body: JSON.stringify(value),
+  });
+  return res.ok;
+}
+
+/* ------------------------------------------------------------------ *
+ * Atomic per-field storage (Redis hash).
+ * Unlike read-modify-write of one big JSON array, `hset`/`hdel` only
+ * touch a single record, so concurrent writers never overwrite each
+ * other and no submission is lost.
+ * ------------------------------------------------------------------ */
+
+export async function setHashRecord(hashKey, field, value) {
+  const key = String(hashKey);
+  const f = String(field);
+  getMemoryHash(key).set(f, value);
+
+  if (!isKvConfigured()) return true;
+
+  const res = await kvHash('HSET', key, f, JSON.stringify(value));
+  return res.ok;
+}
+
+export async function getHashRecord(hashKey, field) {
+  const key = String(hashKey);
+  const f = String(field);
+
+  if (!isKvConfigured()) {
+    return getMemoryHash(key).get(f) ?? null;
   }
+
+  const res = await kvHash('HGET', key, f);
+  if (!res.ok) return null;
+  return unwrapUpstashValue(res.result, null);
+}
+
+/** @returns {Promise<Record<string, any>|null>} map of records, or `null` when the read failed. */
+export async function getHashAll(hashKey) {
+  const key = String(hashKey);
+
+  if (!isKvConfigured()) {
+    return Object.fromEntries(getMemoryHash(key));
+  }
+
+  const res = await kvHash('HGETALL', key);
+  if (!res.ok) return null;
+
+  const flat = Array.isArray(res.result) ? res.result : [];
+  const out = {};
+  for (let i = 0; i + 1 < flat.length; i += 2) {
+    out[String(flat[i])] = unwrapUpstashValue(flat[i + 1], null);
+  }
+  return out;
+}
+
+export async function deleteHashRecord(hashKey, field) {
+  const key = String(hashKey);
+  const f = String(field);
+  getMemoryHash(key).delete(f);
+
+  if (!isKvConfigured()) return true;
+
+  const res = await kvHash('HDEL', key, f);
+  return res.ok;
+}
+
+/** @returns {Promise<number|null>} number of records, or `null` when the read failed. */
+export async function getHashLength(hashKey) {
+  const key = String(hashKey);
+
+  if (!isKvConfigured()) {
+    return getMemoryHash(key).size;
+  }
+
+  const res = await kvHash('HLEN', key);
+  if (!res.ok) return null;
+  const n = Number(res.result);
+  return Number.isFinite(n) ? n : null;
 }
 
 /**

@@ -238,11 +238,14 @@ export default function Admin() {
     if (!isAuthenticated) return;
     refreshData();
 
+    // Polling is only a safety net (Upstash free tier is limited to ~10k commands/day:
+    // a 15 s interval burned ~69k/day). 120 s + refresh on tab focus keeps data fresh
+    // without exhausting the quota; every mutation already calls refreshData() itself.
     const interval = window.setInterval(() => {
       if (!document.hidden) {
         refreshData();
       }
-    }, 15000);
+    }, 120000);
 
     const handleVisibility = () => {
       if (!document.hidden) {

@@ -101,6 +101,9 @@ export async function moveToTrash(
     body: JSON.stringify(trashItem),
   });
   if (res.status === 401) throw new Error('UNAUTHORIZED');
+  // Never pretend the item is safe in the trash when the server could not persist it —
+  // otherwise the caller deletes the original and the record is lost for good.
+  if (!res.ok) throw new Error('TRASH_SAVE_FAILED');
 
   return trashItem;
 }

@@ -1,7 +1,23 @@
-import { getCloudData, saveCloudData, checkRateLimit } from './_kv.js';
+import {
+  getCloudData,
+  saveCloudData,
+  setHashRecord,
+  getHashRecord,
+  getHashAll,
+  deleteHashRecord,
+  getHashLength,
+  checkRateLimit,
+} from './_kv.js';
 import { setApiHeaders, verifySameOrigin, requireAdmin, verifySession, getClientIp } from './_auth.js';
 
+// Legacy single-key JSON array. Kept read-only for migration from previous deployments.
 const SUBMISSIONS_KEY = 'kumite_submissions';
+// Atomic per-record storage: every submission lives in its own hash field, so two
+// simultaneous form sends never overwrite each other (no read-modify-write of the list).
+const SUBMISSIONS_HASH_KEY = 'kumite_submissions_v2';
+// Reserved field inside the hash (not a submission) remembering that the legacy array
+// was imported; keeps reads at a single HGETALL command.
+const SUBMISSIONS_META_FIELD = '__migrated';
 const NOTIFICATION_EMAIL_KEY = 'kumite_notification_email';
 const MAX_SUBMISSIONS = 500;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +30,111 @@ function escapeHtml(input) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+function createdAtTime(record) {
+  const t = new Date(record?.createdAt || 0).getTime();
+  return Number.isFinite(t) ? t : 0;
+}
+
+function sortNewestFirst(list) {
+  return [...list].sort((a, b) => createdAtTime(b) - createdAtTime(a));
+}
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function splitRecords(records) {
+  const items = [];
+  let migrated = false;
+  for (const [field, value] of Object.entries(records)) {
+    if (field === SUBMISSIONS_META_FIELD) {
+      migrated = true;
+      continue;
+    }
+    if (isRecord(value)) items.push(value);
+  }
+  return { items: sortNewestFirst(items), migrated };
+}
+
+/**
+ * Reads the atomic hash and, on a first run against an older deployment, imports the
+ * legacy JSON array. The `__migrated` marker prevents deleted submissions from being
+ * resurrected from the legacy key.
+ * @returns {Promise<Array>} submissions, newest first
+ */
+async function loadSubmissions() {
+  const records = await getHashAll(SUBMISSIONS_HASH_KEY);
+
+  if (records === null) {
+    // Upstash unreachable: degrade to the legacy key (or RAM) instead of failing the read.
+    const legacy = await getCloudData(SUBMISSIONS_KEY, []);
+    return Array.isArray(legacy) ? sortNewestFirst(legacy.filter(isRecord)) : [];
+  }
+
+  const { items, migrated } = splitRecords(records);
+  if (items.length > 0 || migrated) return items;
+
+  // First read on an upgraded deployment: import the legacy array into the hash.
+  const legacy = await getCloudData(SUBMISSIONS_KEY, []);
+  const legacyRecords = Array.isArray(legacy) ? legacy.filter(isRecord).slice(0, MAX_SUBMISSIONS) : [];
+
+  let imported = 0;
+  for (const record of legacyRecords) {
+    if (record.id === undefined || record.id === null) continue;
+    if (await setHashRecord(SUBMISSIONS_HASH_KEY, String(record.id), record)) imported += 1;
+  }
+
+  if (imported === legacyRecords.length) {
+    // Only mark as migrated once every record made it into the hash.
+    await setHashRecord(SUBMISSIONS_HASH_KEY, SUBMISSIONS_META_FIELD, true);
+    if (imported > 0) console.log(`[submissions] migrated ${imported} legacy record(s) to atomic hash storage`);
+  } else {
+    console.error(`[submissions] partial legacy migration (${imported}/${legacyRecords.length}) — will retry`);
+  }
+
+  return sortNewestFirst(legacyRecords);
+}
+
+/** Imports the legacy array on demand (used by admin PUT when a record is not in the hash yet). */
+async function ensureMigrated() {
+  await loadSubmissions();
+}
+
+/** Keeps at most MAX_SUBMISSIONS records, dropping the oldest ones. */
+async function pruneSubmissions() {
+  // HLEN also counts the reserved `__migrated` marker, so a cheap length check is only
+  // a pre-filter; the exact cap is applied on the records below.
+  const length = await getHashLength(SUBMISSIONS_HASH_KEY);
+  if (length === null || length <= MAX_SUBMISSIONS) return;
+
+  const all = await getHashAll(SUBMISSIONS_HASH_KEY);
+  if (!all) return;
+
+  const { items } = splitRecords(all);
+  if (items.length <= MAX_SUBMISSIONS) return;
+
+  const oldest = items
+    .slice(MAX_SUBMISSIONS)
+    .map((record) => [String(record.id), record]);
+
+  for (const [id] of oldest) {
+    await deleteHashRecord(SUBMISSIONS_HASH_KEY, id);
+  }
+}
+
+/** Removes a record from the legacy array too, so it cannot reappear if migration retries. */
+async function removeFromLegacy(id) {
+  const legacy = await getCloudData(SUBMISSIONS_KEY, []);
+  if (!Array.isArray(legacy)) return;
+  const filtered = legacy.filter((item) => String(item?.id) !== String(id));
+  if (filtered.length !== legacy.length) {
+    await saveCloudData(SUBMISSIONS_KEY, filtered);
+  }
+}
+
+const STORAGE_ERROR_MESSAGE =
+  'Neizdevās saglabāt pieteikumu serverī. Lūdzu, mēģiniet vēlreiz vai zvaniet mums pa tālruni +371 29177274.';
 
 /**
  * Future-ready server-side notification hook.
@@ -81,7 +202,7 @@ export default async function handler(req, res) {
       const session = await requireAdmin(req, res);
       if (!session) return;
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
+      const submissions = await loadSubmissions();
       return res.status(200).json({ success: true, submissions });
     }
 
@@ -124,11 +245,14 @@ export default async function handler(req, res) {
         status: session && body.status ? String(body.status) : 'new',
       };
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
-      const baseList = Array.isArray(submissions) ? submissions : [];
-      const deduped = baseList.filter((s) => String(s.id) !== String(newSubmission.id));
-      const updated = [newSubmission, ...deduped].slice(0, MAX_SUBMISSIONS);
-      await saveCloudData(SUBMISSIONS_KEY, updated);
+      // Atomic single-record write: no full-list read-modify-write, so parallel
+      // visitors never lose each other's submissions.
+      const saved = await setHashRecord(SUBMISSIONS_HASH_KEY, String(newSubmission.id), newSubmission);
+      if (!saved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
+
+      await pruneSubmissions();
 
       if (!session) {
         await dispatchOptionalNotification(newSubmission);
@@ -147,11 +271,23 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'Nederīgs ID vai statuss.' });
       }
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
-      const updated = submissions.map((item) => (String(item.id) === String(id) ? { ...item, status } : item));
-      await saveCloudData(SUBMISSIONS_KEY, updated);
+      let current = await getHashRecord(SUBMISSIONS_HASH_KEY, String(id));
+      if (!isRecord(current)) {
+        // Record may still live in the legacy array if the migration has not run yet.
+        await ensureMigrated();
+        current = await getHashRecord(SUBMISSIONS_HASH_KEY, String(id));
+      }
+      if (!isRecord(current)) {
+        return res.status(404).json({ success: false, message: 'Pieteikums nav atrasts.' });
+      }
 
-      return res.status(200).json({ success: true, submissions: updated });
+      const updatedRecord = { ...current, status };
+      const saved = await setHashRecord(SUBMISSIONS_HASH_KEY, String(id), updatedRecord);
+      if (!saved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
+
+      return res.status(200).json({ success: true, submissions: await loadSubmissions() });
     }
 
     // DELETE: Admin deletion
@@ -164,11 +300,14 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'ID ir obligāts.' });
       }
 
-      const submissions = await getCloudData(SUBMISSIONS_KEY, []);
-      const updated = submissions.filter((item) => String(item.id) !== String(id));
-      await saveCloudData(SUBMISSIONS_KEY, updated);
+      const deleted = await deleteHashRecord(SUBMISSIONS_HASH_KEY, String(id));
+      if (!deleted) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
 
-      return res.status(200).json({ success: true, submissions: updated });
+      await removeFromLegacy(id);
+
+      return res.status(200).json({ success: true, submissions: await loadSubmissions() });
     }
 
     return res.status(405).json({ success: false, message: 'Method Not Allowed' });

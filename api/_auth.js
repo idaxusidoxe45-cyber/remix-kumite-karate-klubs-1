@@ -7,6 +7,7 @@ export const SESSION_COOKIE_NAME = 'kumite_session';
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
 let cachedProcessSecret = '';
+let resolvedKvSecret = '';
 
 function isAllowedOriginHost(host, reqHost) {
   return (
@@ -94,20 +95,28 @@ export async function getSessionSecret() {
   const envSecret = (process.env.ADMIN_SESSION_SECRET || '').trim();
   if (envSecret.length >= 16) return envSecret;
 
+  // The stored secret never rotates in place, so remember it for the lifetime of this
+  // instance instead of spending one KV read on every authenticated request.
+  if (resolvedKvSecret) return resolvedKvSecret;
+
   const kvSecret = await getCloudData(SESSION_SECRET_KEY, null);
   if (typeof kvSecret === 'string' && kvSecret.length >= 32) {
+    resolvedKvSecret = kvSecret;
     return kvSecret;
   }
 
   const envCred = (process.env.ADMIN_PASSWORD_HASH || process.env.ADMIN_PASSWORD || '').trim();
   if (envCred) {
-    return crypto.scryptSync(envCred, 'kumite-admin-session-v1', 32).toString('hex');
+    // Deterministic derivation — cache it so authenticated requests don't re-read KV.
+    resolvedKvSecret = crypto.scryptSync(envCred, 'kumite-admin-session-v1', 32).toString('hex');
+    return resolvedKvSecret;
   }
 
   if (!cachedProcessSecret) {
     cachedProcessSecret = crypto.randomBytes(32).toString('hex');
   }
   await saveCloudData(SESSION_SECRET_KEY, cachedProcessSecret);
+  resolvedKvSecret = cachedProcessSecret;
   return cachedProcessSecret;
 }
 
