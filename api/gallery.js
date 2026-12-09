@@ -5,6 +5,7 @@ const GALLERY_KEY = 'kumite_custom_gallery';
 const DELETED_IDS_KEY = 'kumite_gallery_deleted_ids';
 const ALLOWED_CATEGORIES = new Set(['trenini', 'eksameni', 'sacensibas', 'nometnes', 'pasakumi', 'zale']);
 const MAX_IMAGE_STR_LEN = 2_000_000; // ~1.5 MB binary after base64 overhead (well within 4.5 MB Vercel limit)
+const STORAGE_ERROR_MESSAGE = 'Neizdevās saglabāt izmaiņas datubāzē. Lūdzu, mēģiniet vēlreiz.';
 
 function isValidImageUrlOrData(val) {
   if (typeof val !== 'string' || !val || val.length > MAX_IMAGE_STR_LEN) return false;
@@ -61,7 +62,10 @@ export default async function handler(req, res) {
       const idStr = id ? String(id) : 'gal-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
       // Remove from deleted blacklist (supports Trash restore for built-in photos too)
       const nextDeletedIds = (Array.isArray(deletedIds) ? deletedIds : []).filter((d) => String(d) !== idStr);
-      await saveCloudData(DELETED_IDS_KEY, nextDeletedIds);
+      const deletedIdsSaved = await saveCloudData(DELETED_IDS_KEY, nextDeletedIds);
+      if (!deletedIdsSaved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
 
       const isBuiltInStatic = /^\d+$/.test(idStr) && cleanImage.startsWith('/assets_');
       let updatedItems = Array.isArray(items) ? items : [];
@@ -78,7 +82,10 @@ export default async function handler(req, res) {
         };
         const deduped = updatedItems.filter((item) => String(item.id) !== idStr);
         updatedItems = [newItem, ...deduped];
-        await saveCloudData(GALLERY_KEY, updatedItems);
+        const itemsSaved = await saveCloudData(GALLERY_KEY, updatedItems);
+        if (!itemsSaved) {
+          return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+        }
         return res.status(200).json({ success: true, item: newItem, items: updatedItems, deletedIds: nextDeletedIds });
       }
 
@@ -108,10 +115,13 @@ export default async function handler(req, res) {
         nextDeletedIds = [...nextDeletedIds, idStr];
       }
 
-      await Promise.all([
+      const [itemsSaved, deletedIdsSaved] = await Promise.all([
         saveCloudData(GALLERY_KEY, updatedItems),
         saveCloudData(DELETED_IDS_KEY, nextDeletedIds),
       ]);
+      if (!itemsSaved || !deletedIdsSaved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
 
       return res.status(200).json({ success: true, items: updatedItems, deletedIds: nextDeletedIds });
     }

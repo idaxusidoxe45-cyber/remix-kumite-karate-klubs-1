@@ -4,6 +4,7 @@ import { setApiHeaders, verifySameOrigin, requireAdmin, verifySession, getClient
 const REVIEWS_KEY = 'kumite_reviews';
 const REVIEWS_OVERRIDES_KEY = 'kumite_reviews_overrides';
 const MAX_CUSTOM_REVIEWS = 300;
+const STORAGE_ERROR_MESSAGE = 'Neizdevās saglabāt izmaiņas datubāzē. Lūdzu, mēģiniet vēlreiz.';
 
 export default async function handler(req, res) {
   setApiHeaders(req, res);
@@ -97,7 +98,10 @@ export default async function handler(req, res) {
       if (nextOverrides[idStr]) {
         delete nextOverrides[idStr].deleted;
         nextOverrides[idStr].status = desiredStatus;
-        await saveCloudData(REVIEWS_OVERRIDES_KEY, nextOverrides);
+        const overridesSaved = await saveCloudData(REVIEWS_OVERRIDES_KEY, nextOverrides);
+        if (!overridesSaved) {
+          return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+        }
       }
 
       // Built-in IDs (< 30000) don't need duplicating into kumite_reviews unless newly restored/custom
@@ -106,7 +110,10 @@ export default async function handler(req, res) {
       if (!isBuiltInId || body.isCustom) {
         const deduped = updated.filter((r) => String(r.id) !== idStr);
         updated = [newReview, ...deduped].slice(0, MAX_CUSTOM_REVIEWS);
-        await saveCloudData(REVIEWS_KEY, updated);
+        const reviewsSaved = await saveCloudData(REVIEWS_KEY, updated);
+        if (!reviewsSaved) {
+          return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+        }
       }
 
       return res.status(200).json({ success: true, review: newReview });
@@ -154,10 +161,13 @@ export default async function handler(req, res) {
         deleted: false,
       };
 
-      await Promise.all([
+      const [reviewsSaved, overridesSaved] = await Promise.all([
         saveCloudData(REVIEWS_KEY, updatedReviews),
         saveCloudData(REVIEWS_OVERRIDES_KEY, nextOverrides),
       ]);
+      if (!reviewsSaved || !overridesSaved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
 
       return res.status(200).json({ success: true, reviews: updatedReviews, overrides: nextOverrides });
     }
@@ -187,10 +197,13 @@ export default async function handler(req, res) {
         },
       };
 
-      await Promise.all([
+      const [reviewsSaved, overridesSaved] = await Promise.all([
         saveCloudData(REVIEWS_KEY, updatedReviews),
         saveCloudData(REVIEWS_OVERRIDES_KEY, nextOverrides),
       ]);
+      if (!reviewsSaved || !overridesSaved) {
+        return res.status(503).json({ success: false, message: STORAGE_ERROR_MESSAGE });
+      }
 
       return res.status(200).json({ success: true, reviews: updatedReviews, overrides: nextOverrides });
     }
