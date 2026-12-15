@@ -157,7 +157,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     setMobileMenuOpen(false);
                     openTrialModal();
                   }}
-                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white text-[11px] sm:text-xs font-heading tracking-wider px-2.5 sm:px-4 py-2 rounded-xl uppercase font-bold shadow-md border border-red-500/30 transition-ui active:scale-[0.96] whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-heading tracking-wider px-3 sm:px-4 py-2 rounded-xl uppercase font-bold shadow-md border border-red-500/30 transition-ui active:scale-[0.96] whitespace-nowrap cursor-pointer"
                 >
                   Pieteikties
                 </button>

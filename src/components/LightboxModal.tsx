@@ -31,11 +31,16 @@ export default function LightboxModal({
   // 2. Preloads the full HD image in background.
   // 3. Upgrades seamlessly to full resolution once loaded.
   const [currentSrc, setCurrentSrc] = useState<string>('');
+  // HD layer fades in over the thumbnail instead of swapping instantly.
+  const [hdSrc, setHdSrc] = useState<string>('');
+  const [hdVisible, setHdVisible] = useState(false);
   const activeItemIdRef = useRef<string | number | null>(null);
 
   useEffect(() => {
     if (!item) {
       setCurrentSrc('');
+      setHdSrc('');
+      setHdVisible(false);
       activeItemIdRef.current = null;
       return;
     }
@@ -45,6 +50,8 @@ export default function LightboxModal({
     // Instant thumbnail render from browser cache
     const initialSrc = item.image || item.fullImage || '';
     setCurrentSrc(initialSrc);
+    setHdSrc('');
+    setHdVisible(false);
 
     const hasDistinctFullImage = Boolean(item.fullImage && item.fullImage !== item.image);
     if (!hasDistinctFullImage) {
@@ -57,7 +64,7 @@ export default function LightboxModal({
     fullImg.src = item.fullImage!;
     fullImg.onload = () => {
       if (!isCancelled && activeItemIdRef.current === item.id) {
-        setCurrentSrc(item.fullImage!);
+        setHdSrc(item.fullImage!);
       }
     };
     fullImg.onerror = () => {
@@ -226,6 +233,18 @@ export default function LightboxModal({
                   draggable={false}
                   className="max-h-[68dvh] max-w-full object-contain rounded-lg shadow-2xl border border-slate-800 select-none animate-fadeIn"
                 />
+                {hdSrc && (
+                  <img
+                    key={`hd-${item.id}`}
+                    src={hdSrc}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    draggable={false}
+                    onLoad={() => setHdVisible(true)}
+                    className={`pointer-events-none absolute inset-0 w-full h-full object-contain rounded-lg shadow-2xl border border-slate-800 select-none transition-opacity duration-200 ease-out motion-reduce:transition-none ${hdVisible ? 'opacity-100' : 'opacity-0'}`}
+                  />
+                )}
               </div>
             )}
 

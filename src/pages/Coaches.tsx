@@ -254,7 +254,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
             <h2 className="scroll-reveal text-3xl sm:text-4xl font-heading text-[#0f172a] uppercase font-bold tracking-wide">
               Iepazīsti mūsu kluba atmosfēru
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto font-sans">
+            <p className="text-slate-600 text-base max-w-2xl mx-auto font-sans">
               Reāli treniņu mirkļi no mūsu zāles — individuāla pieeja tehnikai un aizrautīgas bērnu nodarbības.
             </p>
           </div>

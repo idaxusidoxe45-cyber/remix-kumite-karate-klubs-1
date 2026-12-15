@@ -274,7 +274,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <h1 className="hero-stagger-2 fluid-hero-title font-heading text-white uppercase tracking-tight font-extrabold mb-4 sm:mb-5 break-words">
               Izmēģini karatē nodarbības un palīdzi savam bērnam kļūt pārliecinātākam
             </h1>
-            <p className="hero-stagger-2 text-sm sm:text-base md:text-lg text-slate-200 font-sans mb-7 sm:mb-9 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 font-sans mb-7 sm:mb-9 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               Kumite Karatē klubs piedāvā jautras un attīstošas karatē un fiziskās sagatavotības nodarbības zēniem un meitenēm no 5 gadu vecuma Rīgā, apvienojot tradicionālo japāņu garu un mūsdienu metodiku.
             </p>
 
@@ -378,7 +378,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                   <h3 className="text-2xl font-heading text-[#0f172a] font-bold uppercase tracking-wide mb-3">
                     Bezmaksas pieteikums
                   </h3>
-                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-sans mb-4">
+                  <p className="text-slate-600 text-base leading-relaxed font-sans mb-4">
                     Aizpildi īso anketu zemāk vai piezvani pa tālr.{' '}
                     <a href="tel:+37129177274" className="font-bold text-[#b91c1c] underline">
                       +371 29177274
@@ -403,7 +403,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                   <h3 className="text-2xl font-heading text-[#0f172a] font-bold uppercase tracking-wide mb-3">
                     Kas jāņem līdzi?
                   </h3>
-                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-sans mb-4">
+                  <p className="text-slate-600 text-base leading-relaxed font-sans mb-4">
                     Kimono pašiem <strong>nav</strong> jāpērk! Pirmā treniņa komplekts ir ļoti vienkāršs:
                   </p>
                   <ul className="space-y-2 text-sm text-slate-700 font-sans">
@@ -438,7 +438,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                   <h3 className="text-2xl font-heading text-[#0f172a] font-bold uppercase tracking-wide mb-3">
                     Pirmā tikšanās bez stresa
                   </h3>
-                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-sans mb-4">
+                  <p className="text-slate-600 text-base leading-relaxed font-sans mb-4">
                     Treneris personīgi sagaidīs audzēkni, iepazīstinās ar zāli un bērnu grupu. Nodarbība rit caur spēlēm, koordināciju un drošiem bāzes elementiem.
                   </p>
                   <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-700 font-sans flex items-center gap-2">

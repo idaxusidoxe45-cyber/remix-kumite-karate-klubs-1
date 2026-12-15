@@ -450,7 +450,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                   <h2 className="text-3xl sm:text-4xl font-heading text-[#0f172a] uppercase font-bold tracking-wide mt-1">
                     Kā mūs atrast
                   </h2>
-                  <p className="text-slate-600 font-sans text-sm sm:text-base mt-2">
+                  <p className="text-slate-600 font-sans text-base mt-2">
                     Kluba treniņu zāle atrodas <strong>Rīgā, Gustava Zemgala gatvē 71</strong> ar ērtu piebraukšanu gan ar auto, gan sabiedrisko transportu.
                   </p>
                   <div className="w-20 h-1 kumite-aka-ao-bar mx-auto mt-4 rounded-full" />

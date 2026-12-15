@@ -194,7 +194,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                   <Radio className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Šodien zālē (Rīga)</span>
                 </div>
-                <p className="text-sm sm:text-base font-sans font-semibold mt-0.5">
+                <p className="text-base font-sans font-semibold mt-0.5">
                   {todayStatus
                     ? todayStatus.text
                     : 'Zāles darba laiks: P, T, Pk (15:30–20:30) un O, C (18:00–20:15)'}
