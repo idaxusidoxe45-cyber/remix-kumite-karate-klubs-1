@@ -298,7 +298,7 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 py-4 rounded-xl font-bold flex items-center justify-center space-x-2 transition-all active:scale-[0.98] shadow-xl border border-red-500/30 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 py-4 rounded-xl font-bold flex items-center justify-center space-x-2 transition-ui active:scale-[0.98] shadow-xl border border-red-500/30 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

@@ -332,7 +332,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all hover:-translate-y-0.5 active:scale-[0.97] shadow-lg shadow-red-600/20 border border-red-500/30 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui hover:-translate-y-0.5 active:scale-[0.97] shadow-lg shadow-red-600/20 border border-red-500/30 cursor-pointer"
                     >
                       {formSubmitting ? 'Sūta...' : 'Nosūtīt'}
                     </button>
@@ -354,7 +354,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                 type="button"
                 aria-pressed={activeCategory === cat.key}
                 onClick={() => handleCategoryChange(cat.key)}
-                className={`min-h-[44px] font-heading text-xs sm:text-base uppercase tracking-wider px-4 py-2 sm:px-6 sm:py-2.5 rounded-full font-bold transition-all active:scale-[0.96] cursor-pointer ${
+                className={`min-h-[44px] font-heading text-xs sm:text-base uppercase tracking-wider px-4 py-2 sm:px-6 sm:py-2.5 rounded-full font-bold transition-ui active:scale-[0.96] cursor-pointer ${
                   activeCategory === cat.key
                     ? 'bg-[#dc2626] text-white shadow-md border border-[#dc2626]'
                     : 'bg-white text-[#0a0a0c] hover:bg-slate-100 hover:border-[#2563eb] border border-slate-300'
@@ -380,7 +380,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                   type="button"
                   onClick={() => setSelectedImageIndex(idx)}
                   aria-label={`Atvērt foto: ${item.title}`}
-                  className="scroll-reveal relative w-full h-full text-left overflow-hidden rounded-xl bg-[#0a0a0c] border border-slate-200 group shadow-lg hover:border-[#2563eb] active:scale-[0.98] transition-all cursor-pointer block"
+                  className="scroll-reveal relative w-full h-full text-left overflow-hidden rounded-xl bg-[#0a0a0c] border border-slate-200 group shadow-lg hover:border-[#2563eb] active:scale-[0.98] transition-ui cursor-pointer block"
                 >
                   <img
                     src={item.image}
@@ -408,7 +408,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                 onClick={() =>
                   setVisibleCount((prev) => Math.min(filteredItems.length, prev + GALLERY_BATCH_SIZE))
                 }
-                className="min-h-[44px] px-7 py-3 rounded-full bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-xs sm:text-sm uppercase tracking-wider font-bold transition-all active:scale-[0.97] shadow-md cursor-pointer"
+                className="min-h-[44px] px-7 py-3 rounded-full bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-xs sm:text-sm uppercase tracking-wider font-bold transition-ui active:scale-[0.97] shadow-md cursor-pointer"
               >
                 Rādīt vairāk ({displayedItems.length} / {filteredItems.length})
               </button>

@@ -168,7 +168,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
               <button
                 type="button"
                 onClick={openTrialModal}
-                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 font-bold transition-all hover:-translate-y-0.5 active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 font-bold transition-ui hover:-translate-y-0.5 active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl cursor-pointer"
               >
                 Pievienojies mums
               </button>
@@ -339,7 +339,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 disabled:opacity-50 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] shadow-lg border border-red-500/30 flex items-center justify-center space-x-2 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 disabled:opacity-50 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-lg border border-red-500/30 flex items-center justify-center space-x-2 disabled:cursor-not-allowed cursor-pointer"
                       >
                         {isSubmitting ? (
                           <>
@@ -421,14 +421,14 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                       href="https://wa.link/y3zuwq"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-sm font-bold uppercase tracking-wider shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.97]"
+                      className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-sm font-bold uppercase tracking-wider shadow-sm transition-ui hover:-translate-y-0.5 active:scale-[0.97]"
                     >
                       <MessageCircle className="w-5 h-5" aria-hidden="true" />
                       <span>WhatsApp Čats</span>
                     </a>
                     <a
                       href="tel:+37129177274"
-                      className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0a0a0c] hover:bg-[#1e293b] text-white font-heading text-sm font-bold uppercase tracking-wider shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.97]"
+                      className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0a0a0c] hover:bg-[#1e293b] text-white font-heading text-sm font-bold uppercase tracking-wider shadow-sm transition-ui hover:-translate-y-0.5 active:scale-[0.97]"
                     >
                       <Phone className="w-4 h-4 text-[#f87171]" aria-hidden="true" />
                       <span>Zvanīt trenerim</span>
@@ -462,7 +462,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                     href="https://waze.com/ul?ll=56.971622,24.166368&navigate=yes"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5 active:scale-[0.97]"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-ui hover:-translate-y-0.5 active:scale-[0.97]"
                   >
                     <Navigation className="w-5 h-5" aria-hidden="true" />
                     <span>Waze Navigācija</span>
@@ -471,7 +471,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                     href="https://www.google.com/maps/search/?api=1&query=56.971622,24.166368"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5 active:scale-[0.97]"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-ui hover:-translate-y-0.5 active:scale-[0.97]"
                   >
                     <MapPin className="w-5 h-5" aria-hidden="true" />
                     <span>Google Maps</span>
@@ -480,7 +480,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                     href="https://maps.apple.com/?q=Kumite+Karate+Klubs&ll=56.971622,24.166368"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#0a0a0c] hover:bg-[#1e293b] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5 active:scale-[0.97] border border-slate-700"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#0a0a0c] hover:bg-[#1e293b] text-white font-heading text-sm sm:text-base font-bold uppercase tracking-wider shadow-md transition-ui hover:-translate-y-0.5 active:scale-[0.97] border border-slate-700"
                   >
                     <Navigation className="w-5 h-5 text-[#60a5fa]" aria-hidden="true" />
                     <span>Apple Maps</span>

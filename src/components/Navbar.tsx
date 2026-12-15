@@ -46,13 +46,13 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
         <div
           aria-hidden="true"
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-[2px] xl:hidden animate-fadeIn"
+          className="fixed inset-0 z-40 bg-black/65 xl:hidden animate-fadeIn"
         />
       )}
 
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full max-w-full overflow-x-clip bg-[#0a0a0c]/95 backdrop-blur-md shadow-lg border-b border-[#1e293b]"
+        className="sticky top-0 z-50 w-full max-w-full overflow-x-clip bg-[#0a0a0c]/97 shadow-lg border-b border-[#1e293b]"
       >
         <nav aria-label="Galvenā navigācija">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -113,7 +113,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs Facebook profils"
-                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-[#1877F2] text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.96]"
+                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-[#1877F2] text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.96]"
                     title="Facebook"
                   >
                     <Facebook className="w-4 h-4" aria-hidden="true" />
@@ -123,7 +123,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs Instagram profils"
-                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.96]"
+                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.96]"
                     title="Instagram"
                   >
                     <Instagram className="w-4 h-4" aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs YouTube kanāls"
-                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-[#FF0000] text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.96]"
+                    className="w-9 h-9 rounded-xl bg-[#1e293b] hover:bg-[#FF0000] text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.96]"
                     title="YouTube"
                   >
                     <Youtube className="w-4 h-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                 <button
                   type="button"
                   onClick={openTrialModal}
-                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading tracking-wider px-4 py-2 rounded-xl shadow-lg shadow-red-600/20 border border-red-500/30 transition-all active:scale-[0.97] text-xs 2xl:text-sm uppercase font-bold whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading tracking-wider px-4 py-2 rounded-xl shadow-lg shadow-red-600/20 border border-red-500/30 transition-ui active:scale-[0.97] text-xs 2xl:text-sm uppercase font-bold whitespace-nowrap cursor-pointer"
                 >
                   Bezmaksas treniņš
                 </button>
@@ -157,7 +157,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     setMobileMenuOpen(false);
                     openTrialModal();
                   }}
-                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white text-[11px] sm:text-xs font-heading tracking-wider px-2.5 sm:px-4 py-2 rounded-xl uppercase font-bold shadow-md border border-red-500/30 transition-all active:scale-[0.96] whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-white text-[11px] sm:text-xs font-heading tracking-wider px-2.5 sm:px-4 py-2 rounded-xl uppercase font-bold shadow-md border border-red-500/30 transition-ui active:scale-[0.96] whitespace-nowrap cursor-pointer"
                 >
                   Pieteikties
                 </button>
@@ -167,7 +167,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                   aria-expanded={mobileMenuOpen}
                   aria-controls={mobileMenuId}
                   aria-label={mobileMenuOpen ? 'Aizvērt navigācijas izvēlni' : 'Atvērt navigācijas izvēlni'}
-                  className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-white border transition-all active:scale-[0.94] shadow-sm flex-shrink-0 cursor-pointer ${
+                  className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-white border transition-ui active:scale-[0.94] shadow-sm flex-shrink-0 cursor-pointer ${
                     mobileMenuOpen
                       ? 'bg-[#1e293b] border-slate-400'
                       : 'bg-[#1e293b] hover:bg-[#2563eb] border-slate-700/80'
@@ -180,7 +180,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                       }`}
                     />
                     <span
-                      className={`block w-5 h-[2px] rounded-full bg-current transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`block w-5 h-[2px] rounded-full bg-current transition-ui duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         mobileMenuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
                       }`}
                     />
@@ -231,7 +231,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs Facebook profils"
-                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-[#1877F2] text-white rounded-xl transition-all hover:scale-[1.05] active:scale-[0.95]"
+                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-[#1877F2] text-white rounded-xl transition-ui hover:scale-[1.05] active:scale-[0.95]"
                   >
                     <Facebook className="w-5 h-5" aria-hidden="true" />
                   </a>
@@ -240,7 +240,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs Instagram profils"
-                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] text-white rounded-xl transition-all hover:scale-[1.05] active:scale-[0.95]"
+                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] text-white rounded-xl transition-ui hover:scale-[1.05] active:scale-[0.95]"
                   >
                     <Instagram className="w-5 h-5" aria-hidden="true" />
                   </a>
@@ -249,7 +249,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Kumite Karate Klubs YouTube kanāls"
-                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-[#FF0000] text-white rounded-xl transition-all hover:scale-[1.05] active:scale-[0.95]"
+                    className="w-11 h-11 inline-flex items-center justify-center bg-[#1e293b] hover:bg-[#FF0000] text-white rounded-xl transition-ui hover:scale-[1.05] active:scale-[0.95]"
                   >
                     <Youtube className="w-5 h-5" aria-hidden="true" />
                   </a>

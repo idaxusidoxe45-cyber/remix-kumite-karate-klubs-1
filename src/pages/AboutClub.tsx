@@ -135,7 +135,7 @@ export default function AboutClub({
                 href="https://wa.link/y3zuwq"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto min-h-[48px] text-center inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 font-bold transition-all hover:-translate-y-0.5 active:scale-[0.97] rounded-xl border border-red-500/30 shadow-xl"
+                className="w-full sm:w-auto min-h-[48px] text-center inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 font-bold transition-ui hover:-translate-y-0.5 active:scale-[0.97] rounded-xl border border-red-500/30 shadow-xl"
               >
                 Uzdod jautājumu
               </a>
@@ -183,7 +183,7 @@ export default function AboutClub({
               <button
                 type="button"
                 onClick={openTrialModal}
-                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-4 rounded-xl font-bold shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 active:scale-[0.97] border border-red-500/30 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-4 rounded-xl font-bold shadow-lg shadow-red-600/20 transition-ui hover:-translate-y-0.5 active:scale-[0.97] border border-red-500/30 cursor-pointer"
               >
                 Pievienojies mūsu karatē ģimenei
               </button>
@@ -212,7 +212,7 @@ export default function AboutClub({
                       e.stopPropagation();
                       setCurrentTab('coaches');
                     }}
-                    className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all hover:-translate-y-0.5 active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer relative z-20"
+                    className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui hover:-translate-y-0.5 active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer relative z-20"
                   >
                     Vairāk par treneri
                   </button>
@@ -268,7 +268,7 @@ export default function AboutClub({
                                   type="button"
                                   aria-expanded={isSelected}
                                   onClick={() => setSelectedBeltId(isSelected ? null : belt.id)}
-                                  className={`w-full min-h-[44px] bg-white p-3 rounded-lg shadow-xs border text-left flex items-center justify-between gap-2 transition-all cursor-pointer active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+                                  className={`w-full min-h-[44px] bg-white p-3 rounded-lg shadow-xs border text-left flex items-center justify-between gap-2 transition-ui cursor-pointer active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
                                     isSelected ? 'border-[#2563eb] ring-1 ring-[#2563eb]' : 'border-slate-200 hover:border-slate-400'
                                   }`}
                                 >
@@ -414,7 +414,7 @@ export default function AboutClub({
                     data-stagger={String((idx % 3) + 1)}
                     className={`scroll-reveal bg-white rounded-2xl p-7 sm:p-8 border border-slate-200 border-t-4 ${
                       idx % 2 === 1 ? 'border-t-[#2563eb]' : 'border-t-[#dc2626]'
-                    } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}
+                    } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-ui duration-300`}
                   >
                     <div className="space-y-4">
                       <div className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
@@ -442,7 +442,7 @@ export default function AboutClub({
               <button
                 type="button"
                 onClick={openReviewModal}
-                className="w-full sm:w-auto min-h-[48px] inline-block bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.97] shadow-lg shadow-red-600/20 border border-red-500/30 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] inline-block bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui duration-300 hover:-translate-y-0.5 active:scale-[0.97] shadow-lg shadow-red-600/20 border border-red-500/30 cursor-pointer"
               >
                 Atstāt atsauksmi
               </button>

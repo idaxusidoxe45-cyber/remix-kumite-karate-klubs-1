@@ -936,7 +936,7 @@ export default function Admin() {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="w-full min-h-[48px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-base uppercase tracking-wider py-3.5 rounded-lg font-bold transition-all active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[48px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-heading text-base uppercase tracking-wider py-3.5 rounded-lg font-bold transition-ui active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 <span>Pārbaudīt vēlreiz</span>
@@ -993,7 +993,7 @@ export default function Admin() {
               <button
                 type="submit"
                 disabled={authBusy}
-                className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-heading text-lg uppercase tracking-wider py-3.5 rounded-lg font-bold transition-all shadow-lg border border-white flex items-center justify-center space-x-2 cursor-pointer"
+                className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-heading text-lg uppercase tracking-wider py-3.5 rounded-lg font-bold transition-ui shadow-lg border border-white flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {authBusy ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <ShieldCheck className="w-5 h-5" aria-hidden="true" />}
                 <span>Saglabāt un ieiet</span>
@@ -1052,7 +1052,7 @@ export default function Admin() {
               <button
                 type="submit"
                 disabled={authBusy}
-                className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-heading text-lg uppercase tracking-wider py-3.5 rounded-lg font-bold transition-all active:scale-[0.98] shadow-lg border border-white flex items-center justify-center space-x-2 cursor-pointer"
+                className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-heading text-lg uppercase tracking-wider py-3.5 rounded-lg font-bold transition-ui active:scale-[0.98] shadow-lg border border-white flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {authBusy ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Lock className="w-5 h-5" aria-hidden="true" />}
                 <span>Ieiet vadības panelī</span>
@@ -1475,7 +1475,7 @@ export default function Admin() {
               {galleryItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm group hover:shadow-md hover:border-[#dc2626] transition-all relative flex flex-col justify-between"
+                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm group hover:shadow-md hover:border-[#dc2626] transition-ui relative flex flex-col justify-between"
                 >
                   <button
                     type="button"

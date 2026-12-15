@@ -66,7 +66,7 @@ export default function YouTubeFacade({
           }
         }}
         onError={fallbackNextPoster}
-        className="w-full h-full object-cover opacity-85 group-hover:opacity-95 group-hover:scale-[1.03] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="w-full h-full object-cover opacity-85 group-hover:opacity-95 group-hover:scale-[1.03] transition-ui duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35 pointer-events-none" />
 

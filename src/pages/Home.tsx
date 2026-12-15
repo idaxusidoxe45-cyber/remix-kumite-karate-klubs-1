@@ -282,14 +282,14 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
               <button
                 type="button"
                 onClick={openTrialModal}
-                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:brightness-110 hover:shadow-xl hover:shadow-red-600/30 text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-all active:scale-[0.97] shadow-xl rounded-xl border border-red-400 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:brightness-110 hover:shadow-xl hover:shadow-red-600/30 text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-ui active:scale-[0.97] shadow-xl rounded-xl border border-red-400 cursor-pointer"
               >
                 Piesakies bezmaksas nodarbībai
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentTab('about')}
-                className="w-full sm:w-auto min-h-[48px] bg-[#1e293b]/95 hover:bg-[#2563eb] text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-all active:scale-[0.97] rounded-xl border border-[#2563eb]/60 hover:border-white shadow-md cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#1e293b]/95 hover:bg-[#2563eb] text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-ui active:scale-[0.97] rounded-xl border border-[#2563eb]/60 hover:border-white shadow-md cursor-pointer"
               >
                 Uzzini vairāk
               </button>
@@ -321,7 +321,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
               >
                 <div
                   data-stagger={String(idx + 1)}
-                  className={`scroll-reveal bg-white rounded-2xl shadow-lg p-7 sm:p-8 border-t-8 ${group.borderClass} text-center border-x border-b border-slate-200 h-full flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}
+                  className={`scroll-reveal bg-white rounded-2xl shadow-lg p-7 sm:p-8 border-t-8 ${group.borderClass} text-center border-x border-b border-slate-200 h-full flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-ui duration-300`}
                 >
                   <div>
                     <span className={`inline-block ${group.badgeClass} text-white font-heading text-lg font-bold px-5 py-1.5 rounded-full mb-5 shadow-sm`}>
@@ -368,7 +368,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
-              <div data-stagger="1" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#dc2626] hover:bg-white hover:shadow-xl transition-all duration-300">
+              <div data-stagger="1" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#dc2626] hover:bg-white hover:shadow-xl transition-ui duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <span className="w-12 h-12 rounded-2xl bg-[#dc2626] text-white flex items-center justify-center font-heading text-2xl font-bold shadow-md">
@@ -393,7 +393,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             </InteractiveRepelCard>
 
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
-              <div data-stagger="2" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#2563eb] hover:bg-white hover:shadow-xl transition-all duration-300">
+              <div data-stagger="2" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#2563eb] hover:bg-white hover:shadow-xl transition-ui duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <span className="w-12 h-12 rounded-2xl bg-[#2563eb] text-white flex items-center justify-center font-heading text-2xl font-bold shadow-md">
@@ -428,7 +428,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             </InteractiveRepelCard>
 
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
-              <div data-stagger="3" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#0a0a0c] hover:bg-white hover:shadow-xl transition-all duration-300">
+              <div data-stagger="3" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#0a0a0c] hover:bg-white hover:shadow-xl transition-ui duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <span className="w-12 h-12 rounded-2xl bg-[#0a0a0c] text-white flex items-center justify-center font-heading text-2xl font-bold shadow-md">
@@ -608,7 +608,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                   <button
                     type="submit"
                     disabled={formSubmitting}
-                    className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider py-4 rounded-xl font-bold transition-all active:scale-[0.97] shadow-xl border border-red-500/30 cursor-pointer"
+                    className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider py-4 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-xl border border-red-500/30 cursor-pointer"
                   >
                     {formSubmitting ? 'Sūta...' : 'Nosūtīt pieteikumu'}
                   </button>
@@ -645,7 +645,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                 <button
                   type="button"
                   onClick={() => setCurrentTab('about')}
-                  className="min-h-[48px] w-full sm:w-auto bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] shadow-md cursor-pointer"
+                  className="min-h-[48px] w-full sm:w-auto bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-md cursor-pointer"
                 >
                   Uzzināt vairāk par klubu
                 </button>
@@ -685,7 +685,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <button
               type="button"
               onClick={() => setCurrentTab('gallery')}
-              className="mt-4 md:mt-0 min-h-[44px] inline-flex items-center text-[#2563eb] hover:text-[#dc2626] font-heading uppercase tracking-wider font-bold text-lg group transition-all cursor-pointer"
+              className="mt-4 md:mt-0 min-h-[44px] inline-flex items-center text-[#2563eb] hover:text-[#dc2626] font-heading uppercase tracking-wider font-bold text-lg group transition-ui cursor-pointer"
             >
               <span>Skatīt visu galeriju</span>
               <ArrowRight className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" aria-hidden="true" />
@@ -748,7 +748,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                     data-stagger={String(idx + 1)}
                     className={`scroll-reveal bg-white rounded-2xl p-7 sm:p-8 border border-slate-200 border-t-4 ${
                       idx === 1 ? 'border-t-[#2563eb]' : 'border-t-[#dc2626]'
-                    } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}
+                    } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-ui duration-300`}
                   >
                     <div className="space-y-4">
                       <div className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
@@ -775,7 +775,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <button
               type="button"
               onClick={() => navigate('/about#atsauksmes')}
-              className="min-h-[48px] w-full sm:w-auto inline-block bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] shadow-md cursor-pointer"
+              className="min-h-[48px] w-full sm:w-auto inline-block bg-[#0a0a0c] hover:bg-[#2563eb] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-md cursor-pointer"
             >
               Lasīt visas atsauksmes
             </button>
@@ -783,7 +783,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
               <button
                 type="button"
                 onClick={openReviewModal}
-                className="min-h-[48px] w-full sm:w-auto inline-block bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer"
+                className="min-h-[48px] w-full sm:w-auto inline-block bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer"
               >
                 Atstāt atsauksmi
               </button>
@@ -953,7 +953,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-2xl hover:shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] shadow-lg border border-red-500/30 cursor-pointer"
                     >
                       {contactSubmitting ? 'Sūta...' : 'Nosūtīt'}
                     </button>

@@ -132,7 +132,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
               <button
                 type="button"
                 onClick={openTrialModal}
-                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 font-bold transition-all active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-8 py-3.5 font-bold transition-ui active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl cursor-pointer"
               >
                 Pievienojies šodien
               </button>
@@ -226,7 +226,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
                     data-stagger={String((idx % 4) + 1)}
                     onClick={() => setSelectedPhotoIndex(idx)}
                     aria-label={`Atvērt foto ${idx + 1}`}
-                    className="scroll-reveal relative w-full text-left overflow-hidden rounded-xl bg-[#0a0a0c] border border-slate-200 shadow-md group h-48 sm:h-72 cursor-pointer hover:border-[#dc2626] active:scale-[0.98] transition-all block"
+                    className="scroll-reveal relative w-full text-left overflow-hidden rounded-xl bg-[#0a0a0c] border border-slate-200 shadow-md group h-48 sm:h-72 cursor-pointer hover:border-[#dc2626] active:scale-[0.98] transition-ui block"
                   >
                     <img
                       src={photo.thumb}
@@ -262,7 +262,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-2xl mx-auto items-stretch">
             {/* Reel 1 */}
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
-              <div className="scroll-reveal bg-[#0a0a0c] rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-900 hover:border-[#2563eb] transition-all duration-300">
+              <div className="scroll-reveal bg-[#0a0a0c] rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-900 hover:border-[#2563eb] transition-ui duration-300">
                 <div className="relative aspect-[9/16] bg-black overflow-hidden flex items-center justify-center">
                   <video
                     controls
@@ -280,7 +280,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
 
             {/* Reel 2 */}
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
-              <div className="scroll-reveal bg-[#0a0a0c] rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-900 hover:border-[#dc2626] transition-all duration-300">
+              <div className="scroll-reveal bg-[#0a0a0c] rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-900 hover:border-[#dc2626] transition-ui duration-300">
                 <div className="relative aspect-[9/16] bg-black overflow-hidden flex items-center justify-center">
                   <video
                     controls
@@ -301,7 +301,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
             <button
               type="button"
               onClick={openTrialModal}
-              className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-bold shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 active:scale-[0.97] border border-red-500/30 cursor-pointer"
+              className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-bold shadow-lg shadow-red-600/20 transition-ui hover:-translate-y-0.5 active:scale-[0.97] border border-red-500/30 cursor-pointer"
             >
               Pievienojies mūsu karatē ģimenei
             </button>

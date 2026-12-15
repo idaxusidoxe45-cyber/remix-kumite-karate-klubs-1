@@ -144,7 +144,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
               <button
                 type="button"
                 onClick={openTrialModal}
-                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 font-bold transition-all active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl text-center cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider px-6 sm:px-8 py-3.5 font-bold transition-ui active:scale-[0.97] shadow-xl border border-red-500/30 rounded-xl text-center cursor-pointer"
               >
                 Pieteikties bezmaksas nodarbībai
               </button>
@@ -205,7 +205,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#0a0a0c] hover:text-white text-[#0f172a] border border-slate-300 text-xs font-heading font-bold uppercase tracking-wider transition-all active:scale-[0.97] shadow-xs cursor-pointer"
+              className="no-print min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#0a0a0c] hover:text-white text-[#0f172a] border border-slate-300 text-xs font-heading font-bold uppercase tracking-wider transition-ui active:scale-[0.97] shadow-xs cursor-pointer"
             >
               <Printer className="w-4 h-4 text-[#dc2626]" aria-hidden="true" />
               <span>Drukāt grafiku</span>
@@ -224,7 +224,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                   type="button"
                   aria-pressed={ageFilter === opt.key}
                   onClick={() => setAgeFilter(opt.key)}
-                  className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold uppercase tracking-wider transition-all active:scale-[0.96] cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold uppercase tracking-wider transition-ui active:scale-[0.96] cursor-pointer ${
                     ageFilter === opt.key
                       ? 'bg-[#dc2626] text-white shadow-md border border-[#dc2626]'
                       : 'bg-white text-[#0f172a] hover:bg-slate-100 border border-slate-300'
@@ -245,7 +245,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                   type="button"
                   aria-pressed={dayFilter === opt.key}
                   onClick={() => setDayFilter(opt.key)}
-                  className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold uppercase tracking-wider transition-all active:scale-[0.96] cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold uppercase tracking-wider transition-ui active:scale-[0.96] cursor-pointer ${
                     dayFilter === opt.key
                       ? 'bg-[#2563eb] text-white shadow-md border border-[#2563eb]'
                       : 'bg-white text-[#0f172a] hover:bg-slate-100 border border-slate-300'
@@ -279,7 +279,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                 <InteractiveRepelCard key={group.id} maxShift={12} maxRotate={5}>
                   <div
                     data-stagger={String((idx % 3) + 1)}
-                    className="print-card scroll-reveal bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200 flex flex-col justify-between hover:border-[#dc2626] hover:shadow-xl transition-all h-full"
+                    className="print-card scroll-reveal bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200 flex flex-col justify-between hover:border-[#dc2626] hover:shadow-xl transition-ui h-full"
                   >
                     <div>
                       <div className="h-48 overflow-hidden relative">
@@ -355,7 +355,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                       <button
                         type="button"
                         onClick={openTrialModal}
-                        className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider py-3.5 rounded-xl font-bold transition-all active:scale-[0.97] flex items-center justify-center space-x-2 shadow-md border border-red-500/30 cursor-pointer"
+                        className="w-full min-h-[48px] bg-[#dc2626] hover:bg-[#b91c1c] hover:shadow-xl hover:shadow-red-600/25 text-white font-heading text-base sm:text-lg uppercase tracking-wider py-3.5 rounded-xl font-bold transition-ui active:scale-[0.97] flex items-center justify-center space-x-2 shadow-md border border-red-500/30 cursor-pointer"
                       >
                         <span>Pieteikties grupā</span>
                         <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -384,7 +384,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Kumite Karate Klubs Facebook profils"
-              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-[#1877F2] hover:border-[#1877F2] text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
+              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-[#1877F2] hover:border-[#1877F2] text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
               title="Facebook"
             >
               <Facebook className="w-6 h-6" aria-hidden="true" />
@@ -394,7 +394,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Kumite Karate Klubs Instagram profils"
-              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:border-transparent text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
+              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:border-transparent text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
               title="Instagram"
             >
               <Instagram className="w-6 h-6" aria-hidden="true" />
@@ -404,7 +404,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Kumite Karate Klubs YouTube kanāls"
-              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-[#FF0000] hover:border-[#FF0000] text-white flex items-center justify-center transition-all hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
+              className="w-12 h-12 rounded-xl bg-[#1e293b] hover:bg-[#FF0000] hover:border-[#FF0000] text-white flex items-center justify-center transition-ui hover:scale-[1.06] active:scale-[0.95] shadow-lg border border-slate-700"
               title="YouTube"
             >
               <Youtube className="w-6 h-6" aria-hidden="true" />
