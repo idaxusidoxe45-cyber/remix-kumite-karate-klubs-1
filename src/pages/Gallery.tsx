@@ -264,7 +264,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                     className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 flex items-end">
-                    <span className="inline-block px-2 py-0.5 rounded bg-black/55 backdrop-blur-xs text-white font-semibold text-[11px] sm:text-xs leading-tight">
+                    <span className="inline-block px-2 py-0.5 rounded bg-black/70 text-white font-semibold text-[11px] sm:text-xs leading-tight">
                       {item.title}
                     </span>
                   </div>

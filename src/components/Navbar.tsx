@@ -52,7 +52,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
 
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full max-w-full overflow-x-clip bg-[#0a0a0c]/97 shadow-lg border-b border-[#1e293b]"
+        className="sticky top-0 z-50 w-full max-w-full bg-[#0a0a0c]/97 shadow-lg border-b border-[#1e293b]"
       >
         <nav aria-label="Galvenā navigācija">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">

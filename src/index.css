@@ -156,26 +156,26 @@ dialog[open] {
   }
 }
 
+/* Dialog entry/exit: compositor-only opacity + transform. A full-screen animated
+   backdrop-filter repainted the entire viewport on every frame on weak phones, so the
+   backdrop uses a solid translucent colour instead. */
 dialog::backdrop {
   background-color: rgba(10, 10, 12, 0);
-  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
-  transition-property: background-color, backdrop-filter, overlay, display;
-  transition-duration: 320ms;
+  transition-property: background-color, overlay, display;
+  transition-duration: 280ms;
   transition-timing-function: var(--ease-smooth);
   transition-behavior: allow-discrete;
 }
 
 dialog[open]::backdrop {
   background-color: rgba(10, 10, 12, 0.8);
-  backdrop-filter: blur(4px);
 }
 
 @starting-style {
   dialog[open]::backdrop {
     background-color: rgba(10, 10, 12, 0);
-    backdrop-filter: blur(0px);
   }
 }
 
@@ -301,13 +301,13 @@ dialog:modal {
 }
 
 @keyframes orbBreathe {
-  0%, 100% { transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1); opacity: 0.28; }
-  50% { transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1.07); opacity: 0.42; }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.28; }
+  50% { transform: translate3d(0, 0, 0) scale(1.07); opacity: 0.42; }
 }
 
 @keyframes orbBreatheAlt {
-  0%, 100% { transform: translate3d(calc(var(--bg-px, 0px) * -0.7), calc(var(--bg-py, 0px) * -0.7), 0) scale(1); opacity: 0.24; }
-  50% { transform: translate3d(calc(var(--bg-px, 0px) * -0.7), calc(var(--bg-py, 0px) * -0.7), 0) scale(1.09); opacity: 0.38; }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.24; }
+  50% { transform: translate3d(0, 0, 0) scale(1.09); opacity: 0.38; }
 }
 
 @keyframes fadeIn {
@@ -367,6 +367,16 @@ dialog:modal {
   .ambient-layer[data-paused="true"] .ambient-orb-secondary,
   .ambient-layer[data-paused="true"] .ambient-spark {
     animation-play-state: paused;
+  }
+
+  /* Phones and tablets: keep the UI crisp and battery-friendly. The ambient glow is
+     disabled on touch devices; scroll reveals and button feedback still animate. */
+  @media (pointer: coarse) {
+    .ambient-orb-primary,
+    .ambient-orb-secondary,
+    .ambient-spark {
+      animation: none;
+    }
   }
 
   .hero-enter {
@@ -445,19 +455,47 @@ dialog:modal {
   }
 }
 
-/* Mobile nav drawer & accessible FAQ accordion collapsible grids */
-.drawer-grid,
+/* Mobile nav drawer: an overlay below the sticky header, animated only with
+   transform + opacity (no layout/paint on every frame). */
+.drawer-grid {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0);
+  transition-property: opacity, transform, visibility;
+  transition-duration: 260ms, 320ms, 320ms;
+  transition-timing-function: var(--ease-smooth), var(--ease-smooth), step-end;
+}
+
+.drawer-grid[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition-timing-function: var(--ease-smooth), var(--ease-smooth), step-start;
+}
+
+.drawer-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Accessible FAQ accordion: keeps its in-flow expansion, with content fading/sliding in. */
 .accordion-grid {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   transition-property: grid-template-rows, opacity, visibility;
-  transition-duration: 360ms, 280ms, 360ms;
+  transition-duration: 340ms, 260ms, 340ms;
   transition-timing-function: var(--ease-smooth), ease-out, step-end;
 }
 
-.drawer-grid[data-open="true"],
 .accordion-grid[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
@@ -465,19 +503,16 @@ dialog:modal {
   transition-timing-function: var(--ease-smooth), ease-out, step-start;
 }
 
-.drawer-inner,
 .accordion-inner {
   min-height: 0;
   overflow: hidden;
 }
 
-.drawer-content,
 .accordion-content {
-  transform: translate3d(0, -8px, 0);
-  transition: transform 360ms var(--ease-smooth);
+  transform: translate3d(0, -6px, 0);
+  transition: transform 300ms var(--ease-smooth);
 }
 
-.drawer-grid[data-open="true"] .drawer-content,
 .accordion-grid[data-open="true"] .accordion-content {
   transform: translate3d(0, 0, 0);
 }

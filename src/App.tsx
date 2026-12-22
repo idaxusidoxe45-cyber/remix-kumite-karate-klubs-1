@@ -95,15 +95,50 @@ export default function App({ preloadedPages }: AppProps) {
     setReviewModalOpen(true);
   };
 
-  // Mount the optional ambient background after hydration. Secondary route chunks are
-  // intentionally NOT prefetched here: loading all five routes after hydration created
-  // long tasks during the first taps on slow phones. Route chunks load on navigation.
+  // Mount the optional ambient background only on desktop-class fine pointers. Phones and
+  // tablets skip the fixed animated layer entirely, keeping GPU/battery free for scrolling
+  // and interactive feedback. Secondary route chunks are not prefetched here.
   useEffect(() => {
     if (isAdminRoute) return;
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setBgMounted(true);
+    const mq = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
+    const sync = () => {
+      if (mq.matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setBgMounted(true);
+      }
+    };
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, [isAdminRoute]);
+
+  // The two modal chunks are tiny (~3 KB each). Warm them during idle time after the first
+  // paint so the first tap on "Pieteikties" opens instantly instead of waiting for a chunk
+  // download + parse on a slow connection.
+  useEffect(() => {
+    if (isAdminRoute || typeof window === 'undefined') return;
+
+    const prefetchModals = () => {
+      const conn = (
+        navigator as Navigator & {
+          connection?: { saveData?: boolean; effectiveType?: string };
+        }
+      ).connection;
+      if (conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')) return;
+      void import('./components/TrialModal');
+      void import('./components/ReviewModal');
+    };
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      const id = idleWindow.requestIdleCallback(prefetchModals, { timeout: 3500 });
+      return () => idleWindow.cancelIdleCallback?.(id);
     }
+    const timer = window.setTimeout(prefetchModals, 2500);
+    return () => window.clearTimeout(timer);
   }, [isAdminRoute]);
 
   const getTabFromPath = (path: string): PageTab => {

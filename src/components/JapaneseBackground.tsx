@@ -36,8 +36,9 @@ export default function JapaneseBackground() {
         if (!containerRef.current) return;
         const px = ((clientX / window.innerWidth - 0.5) * 24).toFixed(1);
         const py = ((clientY / window.innerHeight - 0.5) * 24).toFixed(1);
-        containerRef.current.style.setProperty('--bg-px', `${px}px`);
-        containerRef.current.style.setProperty('--bg-py', `${py}px`);
+        // One composited transform on the whole ambient layer; the orb keyframes stay
+        // independent and are not recalculated on every mouse move.
+        containerRef.current.style.transform = `translate3d(${px}px, ${py}px, 0)`;
       });
     };
 

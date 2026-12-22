@@ -231,7 +231,7 @@ export default function LightboxModal({
                 type="button"
                 onClick={onPrev}
                 aria-label="Iepriekšējais attēls"
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 text-white bg-black/65 backdrop-blur-sm hover:bg-[#2563eb] rounded-full border border-white/20 transition-colors active:scale-95 z-20 cursor-pointer shadow-lg"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 text-white bg-black/75 hover:bg-[#2563eb] rounded-full border border-white/20 transition-colors active:scale-95 z-20 cursor-pointer shadow-lg"
               >
                 <ChevronLeft className="w-7 h-7" aria-hidden="true" />
               </button>
@@ -295,7 +295,7 @@ export default function LightboxModal({
                 type="button"
                 onClick={onNext}
                 aria-label="Nākamais attēls"
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 text-white bg-black/65 backdrop-blur-sm hover:bg-[#dc2626] rounded-full border border-white/20 transition-colors active:scale-95 z-20 cursor-pointer shadow-lg"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 text-white bg-black/75 hover:bg-[#dc2626] rounded-full border border-white/20 transition-colors active:scale-95 z-20 cursor-pointer shadow-lg"
               >
                 <ChevronRight className="w-7 h-7" aria-hidden="true" />
               </button>
