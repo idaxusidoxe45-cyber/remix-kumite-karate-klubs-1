@@ -88,28 +88,16 @@ async function kvExec(args) {
 }
 
 /**
- * Hash command with a transport fallback: the path form Upstash documents
- * (`POST /hset/{key}/{field}` with the raw value as the body, same style the app
- * already uses for `set`) and, if that is rejected, the JSON-array form.
+ * Hash commands always go through Upstash's documented JSON-array endpoint
+ * (`POST <url>` with `[["HSET", key, field, value]]`). This avoids relying on the
+ * path form `POST /hset/{key}/{field}` with a raw body, whose argument handling
+ * differs between Upstash REST versions and could silently store an empty value.
  */
 async function kvHash(cmd, key, field, valueJson) {
-  const name = cmd.toLowerCase();
-  const path = `/${name}/${encodeURIComponent(key)}${field === undefined ? '' : `/${encodeURIComponent(field)}`}`;
-  const isWrite = valueJson !== undefined || cmd === 'HDEL';
-
-  const primary = await kvCall(
-    path,
-    isWrite
-      ? { method: 'POST', ...(valueJson !== undefined ? { body: valueJson } : {}) }
-      : { method: 'GET' }
-  );
-  if (primary.ok || !primary.configured) return primary;
-
   const args = [cmd, key];
   if (field !== undefined) args.push(field);
-  if (isWrite) args.push(valueJson);
-  const fallback = await kvExec(args);
-  return fallback.ok ? fallback : primary;
+  if (valueJson !== undefined) args.push(valueJson);
+  return kvExec(args);
 }
 
 function getMemoryHash(hashKey) {
@@ -279,4 +267,29 @@ export async function checkRateLimit(bucketKey, maxRequests, windowSeconds) {
     allowed: entry.count <= maxRequests,
     remaining: Math.max(0, maxRequests - entry.count),
   };
+}
+
+/**
+ * Clears a rate-limit bucket early (e.g. after a successful admin login), so that
+ * legitimate sign-ins do not consume the failed-attempt budget of the same IP.
+ */
+export async function resetRateLimit(bucketKey) {
+  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
+  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
+  const key = `rl:${bucketKey}`;
+  memoryStore.delete(key);
+  if (!KV_URL || !KV_TOKEN) return;
+
+  try {
+    const res = await fetch(`${KV_URL}/del/${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${KV_TOKEN}` },
+    });
+    if (!res.ok) {
+      // Some Upstash setups only expose commands through the JSON-array endpoint.
+      await kvExec(['DEL', key]);
+    }
+  } catch (e) {
+    console.error('Rate limit reset error:', e);
+  }
 }

@@ -6,6 +6,14 @@ const REVIEWS_OVERRIDES_KEY = 'kumite_reviews_overrides';
 const MAX_CUSTOM_REVIEWS = 300;
 const STORAGE_ERROR_MESSAGE = 'Neizdevās saglabāt izmaiņas datubāzē. Lūdzu, mēģiniet vēlreiz.';
 
+/** Rounds a rating to an integer in [1, 5]; missing/invalid values return the fallback. */
+function normalizeRating(value, fallback = 5) {
+  if (value === undefined || value === null || value === '') return fallback;
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(5, Math.max(1, n));
+}
+
 export default async function handler(req, res) {
   setApiHeaders(req, res);
 
@@ -73,11 +81,17 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'Vārds un atsauksme ir obligāti.' });
       }
 
-      const ratingNum = Math.min(5, Math.max(1, Number(body.rating) || 5));
+      const ratingNum = normalizeRating(body.rating, 5);
       const desiredStatus =
         session && ['published', 'draft', 'rejected'].includes(body.status) ? body.status : 'draft';
 
-      const id = session && body.id !== undefined ? body.id : Date.now();
+      // Public submissions get a collision-resistant string id. Date.now() alone collides when
+      // two reviews arrive in the same millisecond, and a numeric id could also be mistaken for
+      // the id of a built-in static review (< 30000).
+      const id =
+        session && body.id !== undefined
+          ? body.id
+          : `rev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const newReview = {
         id,
         author,
@@ -129,6 +143,9 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'ID required' });
       }
       const validStatus = ['published', 'draft', 'rejected'].includes(status) ? status : undefined;
+      const cleanRating =
+        rating !== undefined && rating !== null && rating !== '' ? normalizeRating(rating, null) : null;
+      const cleanRole = role !== undefined ? String(role).trim().slice(0, 60) : undefined;
 
       const idStr = String(id);
       const [reviews, overrides] = await Promise.all([
@@ -143,8 +160,8 @@ export default async function handler(req, res) {
             ...(validStatus && { status: validStatus }),
             ...(text && { text: String(text).trim().slice(0, 1500) }),
             ...(author && { author: String(author).trim().slice(0, 80) }),
-            ...(role !== undefined && { role: String(role).trim().slice(0, 60) }),
-            ...(rating && { rating: Math.min(5, Math.max(1, Number(rating))) }),
+            ...(cleanRole !== undefined && { role: cleanRole }),
+            ...(cleanRating !== null && { rating: cleanRating }),
           };
         }
         return item;
@@ -156,8 +173,8 @@ export default async function handler(req, res) {
         ...(validStatus && { status: validStatus }),
         ...(text && { text: String(text).trim().slice(0, 1500) }),
         ...(author && { author: String(author).trim().slice(0, 80) }),
-        ...(role !== undefined && { role: String(role).trim().slice(0, 60) }),
-        ...(rating && { rating: Math.min(5, Math.max(1, Number(rating))) }),
+        ...(cleanRole !== undefined && { role: cleanRole }),
+        ...(cleanRating !== null && { rating: cleanRating }),
         deleted: false,
       };
 

@@ -73,27 +73,43 @@ async function loadSubmissions() {
   }
 
   const { items, migrated } = splitRecords(records);
-  if (items.length > 0 || migrated) return items;
+  if (migrated) return items;
 
-  // First read on an upgraded deployment: import the legacy array into the hash.
+  // Not migrated yet. This branch must also run when the hash already contains new
+  // submissions (items.length > 0): otherwise a visitor submitting the form before the
+  // first admin read would permanently orphan every legacy record in SUBMISSIONS_KEY.
+  // Idempotent: ids already present in the hash are skipped, failed imports are retried.
   const legacy = await getCloudData(SUBMISSIONS_KEY, []);
   const legacyRecords = Array.isArray(legacy) ? legacy.filter(isRecord).slice(0, MAX_SUBMISSIONS) : [];
+  const presentIds = new Set(Object.keys(records));
 
-  let imported = 0;
+  let failed = 0;
+  let added = 0;
   for (const record of legacyRecords) {
     if (record.id === undefined || record.id === null) continue;
-    if (await setHashRecord(SUBMISSIONS_HASH_KEY, String(record.id), record)) imported += 1;
+    const field = String(record.id);
+    if (field === SUBMISSIONS_META_FIELD || presentIds.has(field)) continue;
+    // Always show the legacy record to the admin (even if persisting it fails right now);
+    // the next read retries the import until every record is stored and the marker is set.
+    items.push(record);
+    if (await setHashRecord(SUBMISSIONS_HASH_KEY, field, record)) {
+      presentIds.add(field);
+      added += 1;
+    } else {
+      failed += 1;
+    }
   }
 
-  if (imported === legacyRecords.length) {
-    // Only mark as migrated once every record made it into the hash.
-    await setHashRecord(SUBMISSIONS_HASH_KEY, SUBMISSIONS_META_FIELD, true);
-    if (imported > 0) console.log(`[submissions] migrated ${imported} legacy record(s) to atomic hash storage`);
+  if (failed === 0) {
+    // Only mark as migrated once every legacy record made it into the hash.
+    const marked = await setHashRecord(SUBMISSIONS_HASH_KEY, SUBMISSIONS_META_FIELD, true);
+    if (marked && added > 0) console.log(`[submissions] migrated ${added} legacy record(s) to atomic hash storage`);
+    if (!marked) console.error('[submissions] could not persist migration marker — will retry on next read');
   } else {
-    console.error(`[submissions] partial legacy migration (${imported}/${legacyRecords.length}) — will retry`);
+    console.error(`[submissions] partial legacy migration (${failed} failed) — will retry`);
   }
 
-  return sortNewestFirst(legacyRecords);
+  return sortNewestFirst(items);
 }
 
 /** Imports the legacy array on demand (used by admin PUT when a record is not in the hash yet). */
@@ -299,6 +315,10 @@ export default async function handler(req, res) {
       if (!id) {
         return res.status(400).json({ success: false, message: 'ID ir obligāts.' });
       }
+
+      // Make sure a legacy record is copied into the hash before deleting, otherwise a later
+      // migration could resurrect it from the legacy array.
+      await ensureMigrated();
 
       const deleted = await deleteHashRecord(SUBMISSIONS_HASH_KEY, String(id));
       if (!deleted) {

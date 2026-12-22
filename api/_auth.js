@@ -9,12 +9,13 @@ const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 let cachedProcessSecret = '';
 let resolvedKvSecret = '';
 
+// Same-origin requests are accepted via `host === reqHost`, which also covers every Vercel
+// preview deployment URL. Do not allow arbitrary third-party *.vercel.app projects here.
 function isAllowedOriginHost(host, reqHost) {
   return (
     (reqHost && host === reqHost) ||
     host === 'kumitekarate.lv' ||
     host === 'www.kumitekarate.lv' ||
-    (host.startsWith('remix-kumite-karate-klubs-') && host.endsWith('.vercel.app')) ||
     host === 'localhost' ||
     host === '127.0.0.1'
   );

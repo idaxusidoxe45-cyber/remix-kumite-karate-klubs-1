@@ -1,4 +1,4 @@
-import { getCloudData, saveCloudData, isKvConfigured, checkRateLimit } from './_kv.js';
+import { getCloudData, saveCloudData, isKvConfigured, checkRateLimit, resetRateLimit } from './_kv.js';
 import {
   PASS_HASH_KEY,
   setApiHeaders,
@@ -52,8 +52,10 @@ export default async function handler(req, res) {
       const action = req.query?.action || req.body?.action || 'login';
 
       if (action === 'logout') {
+        // Clearing our own HttpOnly cookie (Max-Age=0) is sufficient. A broad
+        // `Clear-Site-Data: "cookies"` header was removed: on non-HTTPS origins Chrome ignores it
+        // and even fails to apply the Set-Cookie deletion, and on HTTPS it wipes unrelated cookies.
         clearSessionCookie(req, res);
-        res.setHeader('Clear-Site-Data', '"cookies"');
         return res.status(200).json({ success: true });
       }
 
@@ -142,6 +144,9 @@ export default async function handler(req, res) {
         if (!result.ok) {
           return res.status(401).json({ success: false, message: 'Nepareizs lietotājvārds vai parole!' });
         }
+
+        // Successful sign-in: only failed attempts should count towards the IP budget.
+        await resetRateLimit(`login:${ip}`);
 
         const token = await createSessionToken(result.version);
         appendSessionCookie(req, res, token);
