@@ -95,21 +95,16 @@ export default function App({ preloadedPages }: AppProps) {
     setReviewModalOpen(true);
   };
 
-  // Mount the optional ambient background only on desktop-class fine pointers. Phones and
-  // tablets skip the fixed animated layer entirely, keeping GPU/battery free for scrolling
-  // and interactive feedback. Secondary route chunks are not prefetched here.
+  // Mount the ambient background on all public pages (desktop and touch), unless the
+  // visitor prefers reduced motion. It is intentionally slow and compositor-only.
   useEffect(() => {
     if (isAdminRoute) return;
 
-    const mq = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
-    const sync = () => {
-      if (mq.matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setBgMounted(true);
-      }
-    };
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setBgMounted(!reducedMq.matches);
     sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
+    reducedMq.addEventListener?.('change', sync);
+    return () => reducedMq.removeEventListener?.('change', sync);
   }, [isAdminRoute]);
 
   // The two modal chunks are tiny (~3 KB each). Warm them during idle time after the first

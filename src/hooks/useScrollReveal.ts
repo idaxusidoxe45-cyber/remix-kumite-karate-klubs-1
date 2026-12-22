@@ -15,6 +15,40 @@ const supportsNativeScrollTimeline = () =>
  * batches of gallery cards cannot cause layout thrash on weak phones.
  */
 export function useScrollReveal(routeKey: string) {
+  // Top reading progress bar fallback for browsers without CSS scroll-driven animations
+  // (iOS Safari < 26, older Android WebView, Firefox). Native-capable browsers use the
+  // zero-JS `animation-timeline: scroll(root)` rule in index.css instead.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const supportsScrollProgress =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: scroll(root)');
+    if (supportsScrollProgress) return;
+
+    const root = document.documentElement;
+    let rafId: number | null = null;
+    const updateProgress = () => {
+      rafId = null;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      root.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    };
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [routeKey]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
 

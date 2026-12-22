@@ -260,6 +260,10 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
           </div>
         </nav>
 
+        {/* Kumite Aka/Ao Scroll Progress Indicator */}
+        <div aria-hidden="true" className="h-[3px] w-full bg-[#1e293b]/70 overflow-hidden">
+          <div className="scroll-progress-bar h-full w-full" />
+        </div>
       </header>
     </>
   );

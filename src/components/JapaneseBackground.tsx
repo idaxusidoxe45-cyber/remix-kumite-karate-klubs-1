@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const KUMITE_PARTICLES = [
-  { top: '14%', left: '10%', tone: 'red', size: 'w-2.5 h-2.5', duration: '11s', delay: '0s' },
-  { top: '26%', left: '86%', tone: 'blue', size: 'w-3 h-3', duration: '13s', delay: '1.2s' },
-  { top: '52%', left: '16%', tone: 'blue', size: 'w-2 h-2', duration: '14s', delay: '2.1s' },
-  { top: '66%', left: '80%', tone: 'red', size: 'w-2.5 h-2.5', duration: '12s', delay: '0.7s' },
-  { top: '82%', left: '34%', tone: 'red', size: 'w-2 h-2', duration: '15s', delay: '1.8s' },
-  { top: '42%', left: '62%', tone: 'blue', size: 'w-2 h-2', duration: '12.5s', delay: '2.6s' },
+  { top: '14%', left: '10%', tone: 'red', size: 'w-2.5 h-2.5', duration: '18s', delay: '0s' },
+  { top: '26%', left: '86%', tone: 'blue', size: 'w-3 h-3', duration: '21s', delay: '1.2s' },
+  { top: '52%', left: '16%', tone: 'blue', size: 'w-2 h-2', duration: '23s', delay: '2.1s' },
+  { top: '66%', left: '80%', tone: 'red', size: 'w-2.5 h-2.5', duration: '20s', delay: '0.7s' },
+  { top: '82%', left: '34%', tone: 'red', size: 'w-2 h-2', duration: '25s', delay: '1.8s' },
+  { top: '42%', left: '62%', tone: 'blue', size: 'w-2 h-2', duration: '21.5s', delay: '2.6s' },
 ] as const;
 
 /**
