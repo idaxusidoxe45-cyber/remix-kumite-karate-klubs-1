@@ -1,14 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const KUMITE_PARTICLES = [
-  { top: '14%', left: '10%', tone: 'red', size: 'w-2.5 h-2.5', duration: '18s', delay: '0s' },
-  { top: '26%', left: '86%', tone: 'blue', size: 'w-3 h-3', duration: '21s', delay: '1.2s' },
-  { top: '52%', left: '16%', tone: 'blue', size: 'w-2 h-2', duration: '23s', delay: '2.1s' },
-  { top: '66%', left: '80%', tone: 'red', size: 'w-2.5 h-2.5', duration: '20s', delay: '0.7s' },
-  { top: '82%', left: '34%', tone: 'red', size: 'w-2 h-2', duration: '25s', delay: '1.8s' },
-  { top: '42%', left: '62%', tone: 'blue', size: 'w-2 h-2', duration: '21.5s', delay: '2.6s' },
-] as const;
-
 /**
  * Lightweight, cross-platform ambient Aka (Red) & Ao (Blue) Sumi-e background accents.
  * Uses pure GPU compositor CSS animations on both mobile and desktop,
@@ -69,20 +60,6 @@ export default function JapaneseBackground() {
           background: 'radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 68%)',
         }}
       />
-
-      {KUMITE_PARTICLES.map((p, i) => (
-        <span
-          key={i}
-          className={`ambient-spark absolute ${p.size} rounded-full`}
-          style={{
-            top: p.top,
-            left: p.left,
-            backgroundColor: p.tone === 'red' ? 'rgba(220, 38, 38, 0.34)' : 'rgba(37, 99, 235, 0.30)',
-            animationDuration: p.duration,
-            animationDelay: p.delay,
-          }}
-        />
-      ))}
     </div>
   );
 }
