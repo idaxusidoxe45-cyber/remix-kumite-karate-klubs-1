@@ -66,14 +66,13 @@ export default defineConfig(({ isSsrBuild }) => {
     },
     server: {
       port: 3000,
-      host: true,
-      // Allow proxied preview hosts (e.g. *.e2b.app) during local development.
-      allowedHosts: true,
+      host: '127.0.0.1',
+      allowedHosts: ['localhost', '127.0.0.1'],
     },
     preview: {
       port: 4173,
-      host: true,
-      allowedHosts: true,
+      host: '127.0.0.1',
+      allowedHosts: ['localhost', '127.0.0.1'],
     },
   };
 });

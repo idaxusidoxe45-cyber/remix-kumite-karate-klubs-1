@@ -117,7 +117,13 @@ export default async function handler(req, res) {
 
       if (action === 'login') {
         const ip = getClientIp(req);
-        const rl = await checkRateLimit(`login:${ip}`, 6, 15 * 60);
+        const rl = await checkRateLimit(`login:${ip}`, 6, 15 * 60, { failClosed: true });
+        if (rl.unavailable) {
+          return res.status(503).json({
+            success: false,
+            message: 'Autentifikācijas pakalpojums īslaicīgi nav pieejams. Lūdzu, mēģiniet vēlreiz pēc brīža.',
+          });
+        }
         if (!rl.allowed) {
           return res.status(429).json({
             success: false,

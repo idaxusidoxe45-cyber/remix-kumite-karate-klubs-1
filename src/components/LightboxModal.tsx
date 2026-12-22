@@ -104,9 +104,15 @@ export default function LightboxModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [item, onNext, onPrev]);
 
-  // Preload adjacent gallery images smoothly when navigating
+  // Preload only immediate neighbours, and skip data-saving / very slow connections.
   useEffect(() => {
     if (!item || !adjacentSrcs?.length) return;
+    const conn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (conn?.saveData || ['slow-2g', '2g'].includes(conn?.effectiveType ?? '')) return;
     adjacentSrcs.forEach((src) => {
       if (!src) return;
       const img = new Image();

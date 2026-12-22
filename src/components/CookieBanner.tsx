@@ -70,25 +70,16 @@ export default function CookieBanner() {
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
-      <p className="text-xs sm:text-sm leading-relaxed mb-3 text-slate-200 font-sans">
-        Mēs izmantojam sīkdatnes, lai nodrošinātu labāku vietnes darbību un analizētu satiksmi. Nospiežot "Apstiprināt", jūs piekrītat sīkdatņu izmantošanai.
+      <p className="text-sm leading-relaxed mb-3 text-slate-200 font-sans">
+        Šī vietne neizmanto reklāmas vai analītikas sīkdatnes. Lai atcerētos jūsu izvēli, pārlūkā tiek saglabāts tikai tehnisks ieraksts.
       </p>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => handleDismiss(false)}
-          className="flex-1 min-h-[44px] bg-[#1e293b] border border-slate-600 hover:bg-slate-800 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-lg text-slate-100 transition-ui active:scale-[0.97] text-center cursor-pointer"
-        >
-          Noraidīt
-        </button>
-        <button
-          type="button"
-          onClick={() => handleDismiss(true)}
-          className="flex-1 min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-xs sm:text-sm font-bold py-2.5 px-3 rounded-lg text-white transition-ui active:scale-[0.97] shadow-md border border-red-500/50 text-center cursor-pointer"
-        >
-          Apstiprināt
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => handleDismiss(true)}
+        className="w-full min-h-[44px] bg-[#dc2626] hover:bg-[#b91c1c] text-sm font-bold py-2.5 px-4 rounded-lg text-white transition-ui active:scale-[0.97] shadow-md border border-red-500/50 text-center cursor-pointer"
+      >
+        Sapratu
+      </button>
     </aside>
   );
 }

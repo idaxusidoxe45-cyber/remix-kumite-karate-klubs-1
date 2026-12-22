@@ -22,8 +22,16 @@ export default async function handler(req, res) {
   if (cloudName && apiKey && apiSecret) {
     const timestamp = Math.floor(Date.now() / 1000);
     const folder = 'kumite-gallery';
-    const paramsToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
-    const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex');
+    const allowedFormats = 'webp';
+    const uniqueFilename = 'true';
+    const signParams = {
+      allowed_formats: allowedFormats,
+      folder,
+      timestamp: String(timestamp),
+      unique_filename: uniqueFilename,
+    };
+    const toSign = Object.keys(signParams).sort().map((k) => `${k}=${signParams[k]}`).join('&');
+    const signature = crypto.createHash('sha1').update(`${toSign}${apiSecret}`).digest('hex');
 
     return res.status(200).json({
       success: true,
@@ -32,6 +40,8 @@ export default async function handler(req, res) {
       apiKey,
       timestamp,
       folder,
+      allowedFormats,
+      uniqueFilename,
       signature,
     });
   }

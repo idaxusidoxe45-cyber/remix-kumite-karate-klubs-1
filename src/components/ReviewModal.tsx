@@ -205,7 +205,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }: ReviewM
                   if (submitError) setSubmitError('');
                 }}
                 placeholder="Piem., Jānis Bērziņš"
-                className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
+                className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
               />
             </div>
 
@@ -221,7 +221,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }: ReviewM
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="Piem., Kārļa tētis"
-                className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
+                className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
               />
             </div>
 
@@ -268,7 +268,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }: ReviewM
                   if (submitError) setSubmitError('');
                 }}
                 placeholder="Uzrakstiet savu pieredzi un iespaidus..."
-                className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
+                className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
               />
             </div>
 

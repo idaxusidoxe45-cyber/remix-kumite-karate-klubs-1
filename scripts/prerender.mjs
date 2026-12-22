@@ -35,7 +35,14 @@ function serializeJsonLd(data) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-const rawProdHost = (process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+// OG/Twitter images must be reachable even before the custom domain is connected.
+// The canonical/og:url may point to kumitekarate.lv, but the image itself has to load
+// from a live deployment until DNS is switched. Set OG_ASSET_ORIGIN after domain cutover.
+const DEFAULT_OG_ORIGIN = 'https://remix-kumite-karate-klubs-1-wha5.vercel.app';
+const rawProdHost = (
+  process.env.OG_ASSET_ORIGIN ||
+  DEFAULT_OG_ORIGIN
+).trim();
 const resolvedAssetOrigin = rawProdHost
   ? rawProdHost.startsWith('http')
     ? rawProdHost.replace(/\/+$/, '')

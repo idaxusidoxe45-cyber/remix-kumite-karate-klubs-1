@@ -122,7 +122,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
         <img
           src="/assets_gallery/trenini/karate-web-17.webp"
           srcSet="/assets_gallery/trenini/karate-web-17-800w.webp 800w, /assets_gallery/trenini/karate-web-17.webp 1600w"
-          sizes="100vw"
+          sizes="(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw"
           width={1600}
           height={1066}
           alt=""
@@ -185,7 +185,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                   todayStatus === null
                     ? 'bg-slate-400'
                     : todayStatus.isOpenToday
-                      ? 'bg-[#2563eb] animate-pulse'
+                      ? 'bg-[#2563eb] animate-pulse motion-reduce:animate-none'
                       : 'bg-[#dc2626]'
                 }`}
               />

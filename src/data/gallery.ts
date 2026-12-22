@@ -430,7 +430,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     "category": "eksameni",
     "title": "Eksāmeni",
     "caption": "Eksāmenu fotogrāfija",
-    "image": "/assets_gallery/eksameni/aa931522-ee40-476c-a5ab-48fe127573d4-1.webp",
+    "image": "/assets_gallery/eksameni/aa931522-ee40-476c-a5ab-48fe127573d4-1-400x284.webp",
     "fullImage": "/assets_gallery/eksameni/aa931522-ee40-476c-a5ab-48fe127573d4-1.webp"
   },
   {
@@ -1134,7 +1134,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     "category": "trenini",
     "title": "Treniņi",
     "caption": "Treniņa fotogrāfija",
-    "image": "/assets_gallery/trenini/karate-21-scaled.webp",
+    "image": "/assets_gallery/trenini/karate-21-scaled-400x284.webp",
     "fullImage": "/assets_gallery/trenini/karate-21-scaled.webp"
   },
   {
@@ -1142,7 +1142,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     "category": "trenini",
     "title": "Treniņi",
     "caption": "Treniņa fotogrāfija",
-    "image": "/assets_gallery/trenini/karate-web-15.webp",
+    "image": "/assets_gallery/trenini/karate-web-15-400x284.webp",
     "fullImage": "/assets_gallery/trenini/karate-web-15.webp"
   },
   {

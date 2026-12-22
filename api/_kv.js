@@ -226,40 +226,46 @@ export async function getHashLength(hashKey) {
  * Simple sliding/fixed-window rate limiter backed by Upstash Redis (or in-memory dev fallback).
  * Returns { allowed: boolean, remaining: number }.
  */
-export async function checkRateLimit(bucketKey, maxRequests, windowSeconds) {
-  const KV_URL = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
-  const KV_TOKEN = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
-  const key = `rl:${bucketKey}`;
+const RATE_LIMIT_LUA = `
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('PTTL', KEYS[1])
+if ttl < 0 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+end
+return current
+`;
 
-  if (KV_URL && KV_TOKEN) {
-    try {
-      const incrRes = await fetch(`${KV_URL}/incr/${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${KV_TOKEN}` },
-      });
-      if (incrRes.ok) {
-        const incrJson = await incrRes.json();
-        const count = Number(incrJson.result || 1);
-        if (count === 1) {
-          await fetch(`${KV_URL}/expire/${encodeURIComponent(key)}/${Number(windowSeconds)}`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${KV_TOKEN}` },
-          });
-        }
-        return {
-          allowed: count <= maxRequests,
-          remaining: Math.max(0, maxRequests - count),
-        };
-      }
-    } catch (e) {
-      console.error('Rate limit KV error:', e);
+/**
+ * Atomic fixed-window rate limiter backed by Upstash Redis (Lua EVAL) or in-memory dev fallback.
+ * Returns { allowed: boolean, remaining: number, unavailable?: boolean }.
+ * Pass { failClosed: true } for authentication checks so a KV outage never falls back to per-instance RAM.
+ */
+export async function checkRateLimit(bucketKey, maxRequests, windowSeconds, { failClosed = false } = {}) {
+  const key = `rl:${bucketKey}`;
+  const windowMs = Math.max(1000, Math.round(Number(windowSeconds) * 1000));
+
+  if (isKvConfigured()) {
+    const res = await kvExec(['EVAL', RATE_LIMIT_LUA, '1', key, String(windowMs)]);
+    const count = res.ok ? Number(res.result) : NaN;
+    if (Number.isFinite(count)) {
+      return {
+        allowed: count <= maxRequests,
+        remaining: Math.max(0, maxRequests - count),
+      };
     }
+    if (failClosed) {
+      return { allowed: false, remaining: 0, unavailable: true };
+    }
+    console.error('Rate limit KV unavailable; using in-memory fallback for non-auth bucket:', key);
   }
 
   const now = Date.now();
   const entry = memoryStore.get(key);
   if (!entry || entry.expiresAt <= now) {
-    memoryStore.set(key, { count: 1, expiresAt: now + windowSeconds * 1000 });
+    memoryStore.set(key, { count: 1, expiresAt: now + windowMs });
     return { allowed: true, remaining: maxRequests - 1 };
   }
   entry.count += 1;

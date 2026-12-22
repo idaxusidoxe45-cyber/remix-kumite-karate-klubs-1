@@ -236,8 +236,11 @@ dialog:modal {
 
 /* Fluid responsive display typography (max <= 2.5x min to honor 200% browser zoom) */
 .fluid-hero-title {
-  font-size: clamp(1.75rem, 1.15rem + 2.6vw, 3.75rem);
+  font-size: clamp(1.55rem, 1.15rem + 2.6vw, 3.75rem);
   line-height: 1.12;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 .fluid-section-title {

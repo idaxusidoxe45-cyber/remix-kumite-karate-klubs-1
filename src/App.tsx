@@ -95,41 +95,15 @@ export default function App({ preloadedPages }: AppProps) {
     setReviewModalOpen(true);
   };
 
-  // Mount ambient background immediately post-hydration and defer secondary route prefetch until idle
+  // Mount the optional ambient background after hydration. Secondary route chunks are
+  // intentionally NOT prefetched here: loading all five routes after hydration created
+  // long tasks during the first taps on slow phones. Route chunks load on navigation.
   useEffect(() => {
     if (isAdminRoute) return;
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setBgMounted(true);
     }
-
-    const scheduleIdle =
-      typeof window.requestIdleCallback === 'function'
-        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 1800 })
-        : (cb: () => void) => window.setTimeout(cb, 800);
-
-    const cancelIdle =
-      typeof window.cancelIdleCallback === 'function'
-        ? (id: number) => window.cancelIdleCallback(id)
-        : (id: number) => window.clearTimeout(id);
-
-    const prefetchTimer = scheduleIdle(() => {
-      const conn = (
-        navigator as Navigator & {
-          connection?: { saveData?: boolean; effectiveType?: string };
-        }
-      ).connection;
-      const isSlowConnection = ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '');
-      if (!conn?.saveData && !isSlowConnection) {
-        void import('./pages/Schedule');
-        void import('./pages/Contacts');
-        void import('./pages/Coaches');
-        void import('./pages/AboutClub');
-        void import('./pages/Gallery');
-      }
-    });
-
-    return () => cancelIdle(prefetchTimer);
   }, [isAdminRoute]);
 
   const getTabFromPath = (path: string): PageTab => {

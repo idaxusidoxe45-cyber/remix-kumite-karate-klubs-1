@@ -153,14 +153,14 @@ const KARATE_HERO_PRELOAD: HeroPreloadConfig = {
   href: '/assets_gallery/trenini/karate-web-17.webp',
   imageSrcSet:
     '/assets_gallery/trenini/karate-web-17-800w.webp 800w, /assets_gallery/trenini/karate-web-17.webp 1600w',
-  imageSizes: '100vw',
+  imageSizes: '(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw',
 };
 
 const COACH_HERO_PRELOAD: HeroPreloadConfig = {
   href: '/assets_coaches/marikanikolajs-52-scaled.webp',
   imageSrcSet:
     '/assets_coaches/marikanikolajs-52-800w.webp 800w, /assets_coaches/marikanikolajs-52-scaled.webp 1707w',
-  imageSizes: '100vw',
+  imageSizes: '(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw',
 };
 
 function buildBreadcrumb(name: string, path: string) {

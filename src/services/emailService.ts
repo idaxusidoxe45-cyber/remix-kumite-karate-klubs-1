@@ -126,12 +126,17 @@ export async function sendFormToEmail(data: {
   message?: string;
   website?: string;
 }): Promise<SendFormResult> {
+  const consentVersion = '2026-12';
   const payload = {
     type: data.type,
     name: data.name.trim(),
     phone: data.phone?.trim() || undefined,
     email: data.email?.trim() || undefined,
     message: data.message?.trim() || undefined,
+    // The forms validate the unchecked-by-default consent checkbox before calling this function.
+    gdprConsent: true,
+    consentVersion,
+    consentAt: new Date().toISOString(),
     ...(data.website ? { website: data.website } : {}),
   };
 

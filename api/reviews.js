@@ -41,13 +41,16 @@ export default async function handler(req, res) {
       if (overrides && typeof overrides === 'object') {
         for (const [k, v] of Object.entries(overrides)) {
           if (v && (v.deleted || v.status === 'draft' || v.status === 'rejected' || v.status === 'published')) {
+            const isHidden = Boolean(v.deleted) || v.status === 'draft' || v.status === 'rejected';
             safeOverrides[k] = {
               status: v.status,
               deleted: Boolean(v.deleted),
-              ...(v.author ? { author: v.author } : {}),
-              ...(v.text ? { text: v.text } : {}),
-              ...(v.role !== undefined ? { role: v.role } : {}),
-              ...(v.rating ? { rating: v.rating } : {}),
+              ...(!isHidden ? {
+                ...(v.author ? { author: v.author } : {}),
+                ...(v.text ? { text: v.text } : {}),
+                ...(v.role !== undefined ? { role: v.role } : {}),
+                ...(v.rating ? { rating: v.rating } : {}),
+              } : {}),
             };
           }
         }
