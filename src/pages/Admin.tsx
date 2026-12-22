@@ -71,6 +71,10 @@ const isLocalPreviewHost = (): boolean => {
   );
 };
 
+// Offline demo fallback (vite dev without serverless API). Gated with import.meta.env.DEV so
+// the demo credentials below are dead-code-eliminated from the production admin bundle.
+const isLocalPreview = (): boolean => import.meta.env.DEV && isLocalPreviewHost();
+
 export default function Admin() {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
@@ -185,7 +189,7 @@ export default function Admin() {
 
       if (
         mounted &&
-        isLocalPreviewHost() &&
+        isLocalPreview() &&
         typeof window !== 'undefined' &&
         sessionStorage.getItem('kumite_admin_local_session') === '1'
       ) {
@@ -303,7 +307,9 @@ export default function Admin() {
     setAuthBusy(true);
     setLoginError('');
     const cleanUsername = username.trim().toLowerCase();
-    const cleanPassword = password.trim();
+    // Never trim passwords: leading/trailing spaces are valid characters and trimming here
+    // would make a password containing a space impossible to use for login.
+    const cleanPassword = password;
 
     let apiRespondedJson = false;
     try {
@@ -338,8 +344,8 @@ export default function Admin() {
       setAuthBusy(false);
     }
 
-    // Offline / static localhost preview fallback ONLY (never active in production)
-    if (!apiRespondedJson && isLocalPreviewHost()) {
+    // Offline / static localhost preview fallback ONLY (dev server, never in production builds)
+    if (!apiRespondedJson && isLocalPreview()) {
       if (cleanUsername === 'admin' && cleanPassword === 'kumite2026') {
         if (typeof window !== 'undefined') {
           sessionStorage.setItem('kumite_admin_local_session', '1');
@@ -374,12 +380,20 @@ export default function Admin() {
 
   const handleStatusToggle = async (id: string, currentStatus: FormSubmission['status']) => {
     const nextStatus = currentStatus === 'new' ? 'contacted' : 'new';
+    const previous = submissions;
     setSubmissions(prev => prev.map(s => s.id === id ? { ...s, status: nextStatus } : s));
     try {
-      await updateSubmissionStatus(id, nextStatus);
+      const updated = await updateSubmissionStatus(id, nextStatus);
+      if (!updated) {
+        setSubmissions(previous);
+        showToast('Neizdevās atjaunināt statusu. Lūdzu, mēģiniet vēlreiz.');
+        refreshData();
+        return;
+      }
       showToast(`Pieteikuma statuss: ${nextStatus === 'contacted' ? 'Apstrādāts' : 'Jauns'}`);
       refreshData();
     } catch (err) {
+      setSubmissions(previous);
       if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
       else showToast('Neizdevās atjaunināt statusu.');
     }
@@ -402,14 +416,20 @@ export default function Admin() {
             targetSub.name,
             `${targetSub.type === 'trial' ? 'Bezmaksas treniņš' : 'Kontakti'} | ${targetSub.phone || targetSub.email || ''}`
           );
+          const deleted = await deleteSubmission(id);
+          if (!deleted) {
+            // The copy is safely in the trash; report the partial result honestly.
+            showToast('Pieteikums saglabāts atkritnē, bet neizdevās to noņemt no saraksta. Atjaunojiet datus.');
+            refreshData();
+            return;
+          }
           setTrashItems(prev => [trashed, ...prev]);
           setSubmissions(prev => prev.filter(s => s.id !== id));
-          await deleteSubmission(id);
           showToast('Pieteikums pārvietots uz atkritni (glabājas 30 dienas).');
           refreshData();
         } catch (err) {
           if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
-          else showToast('Neizdevās dzēst pieteikumu.');
+          else showToast('Neizdevās pārvietot pieteikumu uz atkritni. Lūdzu, mēģiniet vēlreiz.');
         }
       }
     });
@@ -417,6 +437,34 @@ export default function Admin() {
 
   const handleToggleReviewStatus = async (reviewId: number | string, currentStatus?: string) => {
     const newStatus = currentStatus === 'published' ? 'draft' : 'published';
+    let confirmed = false;
+
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: reviewId, status: newStatus })
+      });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+      const data = isJson ? await res.json().catch(() => null) : null;
+      confirmed = res.ok && Boolean(data?.success);
+      // Offline static preview (dev server only) has no API: keep the demo interactive.
+      if (!confirmed && !isJson && isLocalPreview()) confirmed = true;
+    } catch {
+      confirmed = isLocalPreview();
+    }
+
+    if (!confirmed) {
+      showToast('Neizdevās mainīt atsauksmes statusu. Lūdzu, mēģiniet vēlreiz.');
+      refreshData();
+      return;
+    }
+
     setReviews(prev => prev.map(r => String(r.id) === String(reviewId) ? { ...r, status: newStatus as any } : r));
 
     if (typeof window !== 'undefined') {
@@ -430,19 +478,6 @@ export default function Admin() {
         localStorage.setItem('kumite_review_overrides', JSON.stringify(overrides));
       } catch {}
     }
-
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'PUT',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: reviewId, status: newStatus })
-      });
-      if (res.status === 401) {
-        handleUnauthorized();
-        return;
-      }
-    } catch {}
 
     showToast(`Atsauksme: ${newStatus === 'published' ? 'Publicēta mājaslapā ✓' : 'Paslēpta (Melnraksts)'}`);
     refreshData();
@@ -465,6 +500,23 @@ export default function Admin() {
             targetReview.author,
             `${targetReview.role || 'Atsauksme'} • ★ ${targetReview.rating || 5}`
           );
+          const res = await fetch(`/api/reviews?id=${encodeURIComponent(reviewId)}`, {
+            method: 'DELETE',
+            credentials: 'include'
+          });
+          if (res.status === 401) {
+            handleUnauthorized();
+            return;
+          }
+          const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+          const data = isJson ? await res.json().catch(() => null) : null;
+          const deleted = res.ok && Boolean(data?.success);
+          if (!deleted && !(isLocalPreview() && !isJson)) {
+            showToast('Neizdevās pārvietot atsauksmi uz atkritni. Lūdzu, mēģiniet vēlreiz.');
+            refreshData();
+            return;
+          }
+
           setTrashItems(prev => [trashed, ...prev]);
           setReviews(prev => prev.filter(r => String(r.id) !== String(reviewId)));
 
@@ -480,20 +532,14 @@ export default function Admin() {
             } catch {}
           }
 
-          const res = await fetch(`/api/reviews?id=${encodeURIComponent(reviewId)}`, {
-            method: 'DELETE',
-            credentials: 'include'
-          }).catch(() => null);
-          if (res?.status === 401) {
-            handleUnauthorized();
-            return;
-          }
-
           showToast('Atsauksme pārvietota uz atkritni (glabājas 30 dienas).');
           refreshData();
         } catch (err) {
           if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
-          else showToast('Neizdevās dzēst atsauksmi.');
+          else {
+            showToast('Neizdevās pārvietot atsauksmi uz atkritni. Lūdzu, mēģiniet vēlreiz.');
+            refreshData();
+          }
         }
       }
     });
@@ -514,24 +560,40 @@ export default function Admin() {
     };
 
     try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...newRev, isCustom: true })
-      }).catch(() => null);
+      let res: Response | null = null;
+      try {
+        res = await fetch('/api/reviews', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...newRev, isCustom: true })
+        });
+      } catch {
+        res = null;
+      }
 
       if (res?.status === 401) {
         handleUnauthorized();
         return;
       }
 
-      if (res && !res.ok && !isLocalPreviewHost()) {
-        showToast('Neizdevās saglabāt atsauksmi serverī.');
+      let confirmed = false;
+      if (res) {
+        const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+        const data = isJson ? await res.json().catch(() => null) : null;
+        confirmed = res.ok && Boolean(data?.success);
+        if (!confirmed && isLocalPreview() && !isJson) confirmed = true;
+      } else if (isLocalPreview()) {
+        confirmed = true;
+      }
+
+      if (!confirmed) {
+        showToast('Neizdevās saglabāt atsauksmi serverī. Lūdzu, mēģiniet vēlreiz.');
         return;
       }
 
-      if (typeof window !== 'undefined') {
+      // Local mirror is only needed for the offline dev preview; production reads from the server.
+      if (isLocalPreview() && typeof window !== 'undefined') {
         try {
           const local = JSON.parse(localStorage.getItem('user_submitted_reviews') || '[]');
           localStorage.setItem('user_submitted_reviews', JSON.stringify([newRev, ...local]));
@@ -569,9 +631,6 @@ export default function Admin() {
             `Kategorija: ${targetItem.category}`,
             targetItem.image
           );
-          setTrashItems(prev => [trashed, ...prev]);
-          setGalleryItems(prev => prev.filter(g => String(g.id) !== String(itemId)));
-
           const res = await fetch(`/api/gallery?id=${encodeURIComponent(itemId)}`, {
             method: 'DELETE',
             credentials: 'include'
@@ -580,6 +639,17 @@ export default function Admin() {
             handleUnauthorized();
             return;
           }
+          const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+          const data = isJson ? await res.json().catch(() => null) : null;
+          const removed = res.ok && Boolean(data?.success);
+          if (!removed && !(isLocalPreview() && !isJson)) {
+            showToast('Neizdevās pārvietot fotoattēlu uz atkritni. Lūdzu, mēģiniet vēlreiz.');
+            refreshData();
+            return;
+          }
+
+          setTrashItems(prev => [trashed, ...prev]);
+          setGalleryItems(prev => prev.filter(g => String(g.id) !== String(itemId)));
 
           if (selectedGalleryItem && String(selectedGalleryItem.id) === String(itemId)) {
             setSelectedGalleryItem(null);
@@ -589,7 +659,10 @@ export default function Admin() {
           refreshData();
         } catch (err) {
           if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
-          else showToast('Kļūda dzēšot fotoattēlu.');
+          else {
+            showToast('Kļūda dzēšot fotoattēlu. Lūdzu, mēģiniet vēlreiz.');
+            refreshData();
+          }
         }
       }
     });
@@ -598,15 +671,18 @@ export default function Admin() {
   // TRASH RESTORE & PERMANENT DELETE HANDLERS
   const handleRestoreFromTrash = async (trashId: string) => {
     try {
-      const restored = await restoreItem(trashId);
+      const restored = await restoreItem(trashId, trashItems.find(t => t.id === trashId));
       if (restored) {
         setTrashItems(prev => prev.filter(t => t.id !== trashId));
         showToast(`"${restored.title}" veiksmīgi atjaunots!`);
         refreshData();
+      } else {
+        showToast('Atkritnes ieraksts nav atrasts. Lūdzu, atjaunojiet datus.');
+        refreshData();
       }
     } catch (err) {
       if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
-      else showToast('Neizdevās atjaunot vienumu.');
+      else showToast('Neizdevās atjaunot vienumu. Ieraksts palicis atkritnē — mēģiniet vēlreiz.');
     }
   };
 
@@ -618,13 +694,13 @@ export default function Admin() {
       tone: 'danger',
       onConfirm: async () => {
         try {
-          await permanentlyDeleteItem(trashId);
+          await permanentlyDeleteItem(trashId, trashItems.find(t => t.id === trashId));
           setTrashItems(prev => prev.filter(t => t.id !== trashId));
           showToast(`"${title}" neatgriezeniski izdzēsts.`);
           refreshData();
         } catch (err) {
           if (err instanceof Error && err.message === 'UNAUTHORIZED') handleUnauthorized();
-          else showToast('Kļūda dzēšot vienumu.');
+          else showToast('Kļūda dzēšot vienumu. Lūdzu, mēģiniet vēlreiz.');
         }
       }
     });
@@ -893,7 +969,7 @@ export default function Admin() {
   // FIRST-RUN SETUP OR LOGIN SCREEN
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center p-4 font-sans text-white relative">
+      <main className="min-h-screen bg-[#0a0a0c] flex items-center justify-center p-4 font-sans text-white relative">
         <div className="bg-[#111827] border-2 border-slate-800 p-6 sm:p-8 rounded-2xl shadow-2xl max-w-md w-full relative z-10 animate-fadeIn">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center p-3 bg-red-600/20 rounded-full text-[#f87171] mb-3">
@@ -1060,7 +1136,7 @@ export default function Admin() {
             </form>
           )}
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -1108,7 +1184,7 @@ export default function Admin() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         {/* Responsive Segmented Navigation Tabs (zero awkward mobile scroll) */}
         <nav aria-label="CMS sadaļas" className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 border-b border-slate-200 pb-4 mb-6">
           <button
@@ -1396,7 +1472,7 @@ export default function Admin() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${rev.rating || 5} no 5`}>
+                      <div role="img" className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${rev.rating || 5} no 5`}>
                         {[...Array(rev.rating || 5)].map((_, i) => (
                           <Star key={i} className="w-4 h-4 fill-current" aria-hidden="true" />
                         ))}
@@ -1567,7 +1643,9 @@ export default function Admin() {
 
             <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
               <h2 className="text-xl font-heading font-bold uppercase tracking-wide text-[#0a0a0c]">Paziņojumu e-pasta adrese</h2>
-              <p className="text-xs sm:text-sm text-slate-600 font-sans">Uz šo e-pasta adresi tiks nosūtīti visi pieteikumi no mājaslapas</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-sans">
+                Uz šo adresi tiek sūtīti e-pasta paziņojumi par jauniem pieteikumiem, ja serverī ir pievienota Resend atslēga (RESEND_API_KEY). Visi pieteikumi vienmēr ir redzami sadaļā „Pieteikumi”.
+              </p>
 
               <form onSubmit={handleSaveSettingsEmail} className="space-y-4">
                 <div>
@@ -1929,7 +2007,7 @@ export default function Admin() {
             })()}
           </div>
         )}
-      </div>
+      </main>
 
       {/* Add Review Native Modal */}
       <dialog

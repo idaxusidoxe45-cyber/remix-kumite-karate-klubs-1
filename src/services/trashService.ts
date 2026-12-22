@@ -86,13 +86,6 @@ export async function moveToTrash(
   };
 
   const current = getStoredTrashItems();
-  const updated = [trashItem, ...current];
-
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {}
-  }
 
   const res = await fetch('/api/trash', {
     method: 'POST',
@@ -105,34 +98,66 @@ export async function moveToTrash(
   // otherwise the caller deletes the original and the record is lost for good.
   if (!res.ok) throw new Error('TRASH_SAVE_FAILED');
 
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([trashItem, ...current]));
+    } catch {}
+  }
+
   return trashItem;
 }
 
-export async function restoreItem(trashId: string): Promise<TrashItem | null> {
+/**
+ * Restores a trashed record on the server first and only then removes it from the trash.
+ * If the restore request fails, the trash entry is kept so nothing is lost.
+ */
+export async function restoreItem(trashId: string, knownItem?: TrashItem): Promise<TrashItem | null> {
   const current = getStoredTrashItems();
-  const target = current.find((t) => t.id === trashId);
+  const target = knownItem ?? current.find((t) => t.id === trashId);
   if (!target) return null;
 
+  let res: Response;
   if (target.type === 'gallery') {
-    try {
-      const deletedArr: string[] = JSON.parse(localStorage.getItem('kumite_deleted_gallery_ids') || '[]');
-      const filtered = deletedArr.filter((id) => String(id) !== String(target.originalId));
-      localStorage.setItem('kumite_deleted_gallery_ids', JSON.stringify(filtered));
-
-      const res = await fetch('/api/gallery', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(target.data),
-      });
-      if (res.status === 401) throw new Error('UNAUTHORIZED');
-    } catch (e) {
-      if (e instanceof Error && e.message === 'UNAUTHORIZED') throw e;
-      console.error('Error restoring gallery item:', e);
-    }
+    res = await fetch('/api/gallery', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(target.data),
+    });
   } else if (target.type === 'review') {
+    const idNum = Number(target.originalId);
+    const isBuiltIn = Number.isFinite(idNum) && idNum > 0 && idNum < 30000;
+    res = await fetch('/api/reviews', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...target.data, isCustom: !isBuiltIn }),
+    });
+  } else {
+    res = await fetch('/api/submissions', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(target.data),
+    });
+  }
+
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.success) {
+    throw new Error('RESTORE_FAILED');
+  }
+
+  // Server confirmed the restore — now update the local caches/mirrors.
+  if (typeof window !== 'undefined') {
     try {
-      if (typeof window !== 'undefined') {
+      if (target.type === 'gallery') {
+        const deletedArr: string[] = JSON.parse(localStorage.getItem('kumite_deleted_gallery_ids') || '[]');
+        localStorage.setItem(
+          'kumite_deleted_gallery_ids',
+          JSON.stringify(deletedArr.filter((id) => String(id) !== String(target.originalId)))
+        );
+      } else if (target.type === 'review') {
         const overrides = JSON.parse(localStorage.getItem('kumite_review_overrides') || '{}');
         if (overrides[String(target.originalId)]) {
           delete overrides[String(target.originalId)].deleted;
@@ -142,98 +167,78 @@ export async function restoreItem(trashId: string): Promise<TrashItem | null> {
         if (!userRevs.some((r: any) => String(r.id) === String(target.originalId))) {
           localStorage.setItem('user_submitted_reviews', JSON.stringify([target.data, ...userRevs]));
         }
+      } else {
+        const storedSubs: FormSubmission[] = JSON.parse(localStorage.getItem('kumite_form_submissions') || '[]');
+        if (!storedSubs.some((s) => String(s.id) === String(target.originalId))) {
+          localStorage.setItem('kumite_form_submissions', JSON.stringify([target.data, ...storedSubs]));
+        }
       }
-
-      const idNum = Number(target.originalId);
-      const isBuiltIn = Number.isFinite(idNum) && idNum > 0 && idNum < 30000;
-      await fetch('/api/reviews', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...target.data, isCustom: !isBuiltIn }),
-      }).catch(() => null);
-    } catch (e) {
-      if (e instanceof Error && e.message === 'UNAUTHORIZED') throw e;
-      console.error('Error restoring review:', e);
-    }
-  } else if (target.type === 'submission') {
-    try {
-      const storedSubs: FormSubmission[] = JSON.parse(localStorage.getItem('kumite_form_submissions') || '[]');
-      if (!storedSubs.some((s) => String(s.id) === String(target.originalId))) {
-        storedSubs.unshift(target.data);
-        localStorage.setItem('kumite_form_submissions', JSON.stringify(storedSubs));
-      }
-
-      const res = await fetch('/api/submissions', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(target.data),
-      });
-      if (res.status === 401) throw new Error('UNAUTHORIZED');
-    } catch (e) {
-      if (e instanceof Error && e.message === 'UNAUTHORIZED') throw e;
-      console.error('Error restoring submission:', e);
-    }
-  }
-
-  const updated = current.filter((t) => t.id !== trashId);
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {}
   }
 
+  // Best-effort trash cleanup: the record is already restored, so a failed cleanup only
+  // leaves a stale copy in the bin (which the admin can delete or restore again safely).
   try {
     const delRes = await fetch(`/api/trash?id=${encodeURIComponent(trashId)}`, {
       method: 'DELETE',
       credentials: 'include',
     });
     if (delRes.status === 401) throw new Error('UNAUTHORIZED');
+    if (!delRes.ok) console.error('Trash cleanup failed after restore:', delRes.status);
   } catch (e) {
     if (e instanceof Error && e.message === 'UNAUTHORIZED') throw e;
+    console.error('Error removing restored item from trash:', e);
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(current.filter((t) => t.id !== trashId)));
+    } catch {}
   }
 
   return target;
 }
 
-export async function permanentlyDeleteItem(trashId: string): Promise<void> {
+export async function permanentlyDeleteItem(trashId: string, knownItem?: TrashItem): Promise<void> {
   const current = getStoredTrashItems();
-  const target = current.find((t) => t.id === trashId);
-  const updated = current.filter((t) => t.id !== trashId);
-
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {}
-  }
+  const target = knownItem ?? current.find((t) => t.id === trashId);
 
   const res = await fetch(`/api/trash?id=${encodeURIComponent(trashId)}`, {
     method: 'DELETE',
     credentials: 'include',
   });
   if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('TRASH_DELETE_FAILED');
+
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(current.filter((t) => t.id !== trashId)));
+    } catch {}
+  }
 
   if (target && target.type === 'gallery') {
-    await fetch(`/api/gallery?id=${encodeURIComponent(target.originalId)}`, {
+    const gRes = await fetch(`/api/gallery?id=${encodeURIComponent(target.originalId)}`, {
       method: 'DELETE',
       credentials: 'include',
     });
+    if (gRes.status === 401) throw new Error('UNAUTHORIZED');
+    if (!gRes.ok) console.error('Gallery cleanup failed after permanent delete:', gRes.status);
   }
 }
 
 export async function emptyTrash(): Promise<void> {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-    } catch {}
-  }
-
   const res = await fetch('/api/trash?clearAll=true', {
     method: 'DELETE',
     credentials: 'include',
   });
   if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('TRASH_EMPTY_FAILED');
+
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    } catch {}
+  }
 }
 
 export function getDaysRemaining(expiresAt: string): number {

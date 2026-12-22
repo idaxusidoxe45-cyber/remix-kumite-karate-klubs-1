@@ -17,7 +17,7 @@ export interface SendFormResult {
 
 const STORAGE_KEY = 'kumite_form_submissions';
 
-function isLocalDevHost(): boolean {
+export function isLocalDevHost(): boolean {
   if (typeof window === 'undefined') return false;
   const h = window.location.hostname;
   return (
@@ -75,7 +75,11 @@ export async function updateSubmissionStatus(id: string, status: FormSubmission[
       body: JSON.stringify({ id, status }),
     });
     if (res.status === 401) throw new Error('UNAUTHORIZED');
-    return res.ok;
+    if (!res.ok) return false;
+    const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+    if (!isJson) return false;
+    const data = await res.json().catch(() => null);
+    return Boolean(data?.success);
   } catch (err) {
     if (err instanceof Error && err.message === 'UNAUTHORIZED') throw err;
     return isLocalDevHost();
@@ -97,7 +101,11 @@ export async function deleteSubmission(id: string): Promise<boolean> {
       credentials: 'include',
     });
     if (res.status === 401) throw new Error('UNAUTHORIZED');
-    return res.ok;
+    if (!res.ok) return false;
+    const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
+    if (!isJson) return false;
+    const data = await res.json().catch(() => null);
+    return Boolean(data?.success) && !(Array.isArray(data?.submissions) && data.submissions.some((s: { id?: string }) => String(s.id) === String(id)));
   } catch (err) {
     if (err instanceof Error && err.message === 'UNAUTHORIZED') throw err;
     return isLocalDevHost();
