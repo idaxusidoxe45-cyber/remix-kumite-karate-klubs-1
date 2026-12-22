@@ -29,7 +29,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [websiteHoneypot, setWebsiteHoneypot] = useState('');
-  const [gdprConsent, setGdprConsent] = useState(true);
+  const [gdprConsent, setGdprConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [phoneError, setPhoneError] = useState('');

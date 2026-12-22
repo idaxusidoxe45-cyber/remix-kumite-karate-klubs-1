@@ -36,7 +36,7 @@ export default function YouTubeFacade({
       <div className={`w-full aspect-video bg-black overflow-hidden ${className}`}>
         <iframe
           className="w-full h-full border-0"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -49,7 +49,7 @@ export default function YouTubeFacade({
     <button
       type="button"
       onClick={() => setActivated(true)}
-      aria-label={`Atskaņot video: ${title}`}
+      aria-label={`Skatīties video: ${title}`}
       className={`group relative w-full aspect-video bg-[#0a0a0c] overflow-hidden block text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#dc2626] active:scale-[0.99] transition-transform ${className}`}
     >
       <img

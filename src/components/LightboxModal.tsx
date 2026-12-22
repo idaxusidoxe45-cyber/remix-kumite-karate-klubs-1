@@ -31,8 +31,11 @@ export default function LightboxModal({
   // 2. Preloads the full HD image in background.
   // 3. Upgrades seamlessly to full resolution once loaded.
   const [currentSrc, setCurrentSrc] = useState<string>('');
-  // HD layer fades in over the thumbnail instead of swapping instantly.
+  // HD layer fades in over the (stretched) thumbnail. The stage is resized to the HD image's
+  // aspect ratio once its natural dimensions are known, so the HD image is shown large
+  // (up to 68dvh) instead of being boxed inside the 400px thumbnail.
   const [hdSrc, setHdSrc] = useState<string>('');
+  const [hdRatio, setHdRatio] = useState<number | null>(null);
   const [hdVisible, setHdVisible] = useState(false);
   const activeItemIdRef = useRef<string | number | null>(null);
 
@@ -40,6 +43,7 @@ export default function LightboxModal({
     if (!item) {
       setCurrentSrc('');
       setHdSrc('');
+      setHdRatio(null);
       setHdVisible(false);
       activeItemIdRef.current = null;
       return;
@@ -51,6 +55,7 @@ export default function LightboxModal({
     const initialSrc = item.image || item.fullImage || '';
     setCurrentSrc(initialSrc);
     setHdSrc('');
+    setHdRatio(null);
     setHdVisible(false);
 
     const hasDistinctFullImage = Boolean(item.fullImage && item.fullImage !== item.image);
@@ -64,6 +69,10 @@ export default function LightboxModal({
     fullImg.src = item.fullImage!;
     fullImg.onload = () => {
       if (!isCancelled && activeItemIdRef.current === item.id) {
+        const ratio = fullImg.naturalWidth > 0 && fullImg.naturalHeight > 0
+          ? fullImg.naturalWidth / fullImg.naturalHeight
+          : null;
+        setHdRatio(ratio);
         setHdSrc(item.fullImage!);
       }
     };
@@ -75,6 +84,8 @@ export default function LightboxModal({
       isCancelled = true;
     };
   }, [item]);
+
+  const hdActive = Boolean(hdSrc && hdRatio && item && item.fullImage !== item.image);
 
   useEffect(() => {
     if (!item) return;
@@ -223,27 +234,52 @@ export default function LightboxModal({
             {currentSrc && (
               <div
                 ref={dragContainerRef}
-                className="relative flex items-center justify-center max-h-[68dvh] max-w-full will-change-transform"
+                className={`relative flex items-center justify-center max-h-[68dvh] max-w-full will-change-transform ${
+                  hdActive
+                    ? 'overflow-hidden rounded-lg shadow-2xl border border-slate-800 bg-[#0a0a0c]'
+                    : ''
+                }`}
+                style={
+                  hdActive && hdRatio
+                    ? { aspectRatio: `${hdRatio}`, width: `min(100%, calc(68dvh * ${hdRatio}))` }
+                    : undefined
+                }
               >
-                <img
-                  key={item.id}
-                  src={currentSrc}
-                  alt={item.title || 'Kumite Karate'}
-                  decoding="async"
-                  draggable={false}
-                  className="max-h-[68dvh] max-w-full object-contain rounded-lg shadow-2xl border border-slate-800 select-none animate-fadeIn"
-                />
-                {hdSrc && (
+                {!hdActive ? (
                   <img
-                    key={`hd-${item.id}`}
-                    src={hdSrc}
-                    alt=""
-                    aria-hidden="true"
+                    key={item.id}
+                    src={currentSrc}
+                    alt={item.title || 'Kumite Karate'}
                     decoding="async"
                     draggable={false}
-                    onLoad={() => setHdVisible(true)}
-                    className={`pointer-events-none absolute inset-0 w-full h-full object-contain rounded-lg shadow-2xl border border-slate-800 select-none transition-opacity duration-200 ease-out motion-reduce:transition-none ${hdVisible ? 'opacity-100' : 'opacity-0'}`}
+                    className="max-h-[68dvh] max-w-full object-contain rounded-lg shadow-2xl border border-slate-800 select-none animate-fadeIn"
                   />
+                ) : (
+                  <>
+                    {/* Cached low-res thumbnail stretched as an instant placeholder under the HD layer */}
+                    <img
+                      key={`thumb-${item.id}`}
+                      src={item.image}
+                      alt=""
+                      aria-hidden="true"
+                      decoding="async"
+                      draggable={false}
+                      className={`pointer-events-none absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+                        hdVisible ? 'opacity-0' : 'opacity-100'
+                      }`}
+                    />
+                    <img
+                      key={`hd-${item.id}`}
+                      src={hdSrc}
+                      alt={item.title || 'Kumite Karate'}
+                      decoding="async"
+                      draggable={false}
+                      onLoad={() => setHdVisible(true)}
+                      className={`pointer-events-none absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+                        hdVisible ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </>
                 )}
               </div>
             )}

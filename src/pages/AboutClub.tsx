@@ -417,7 +417,7 @@ export default function AboutClub({
                     } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-ui duration-300`}
                   >
                     <div className="space-y-4">
-                      <div className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
+                      <div role="img" className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
                         {[...Array(t.rating || 5)].map((_, i) => (
                           <Star key={i} className="w-5 h-5 fill-current" aria-hidden="true" />
                         ))}

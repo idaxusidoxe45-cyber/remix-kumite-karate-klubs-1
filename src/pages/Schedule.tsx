@@ -190,7 +190,7 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
                 }`}
               />
               <div>
-                <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-[#dc2626]">
+                <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-[#b91c1c]">
                   <Radio className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Šodien zālē (Rīga)</span>
                 </div>

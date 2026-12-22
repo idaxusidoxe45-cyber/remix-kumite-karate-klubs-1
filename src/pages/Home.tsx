@@ -39,7 +39,8 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
   const [formPhone, setFormPhone] = useState('+371 ');
   const [formMessage, setFormMessage] = useState('');
   const [formHoneypot, setFormHoneypot] = useState('');
-  const [formGdpr, setFormGdpr] = useState(true);
+  // GDPR: explicit opt-in only (never pre-checked).
+  const [formGdpr, setFormGdpr] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -49,7 +50,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactHoneypot, setContactHoneypot] = useState('');
-  const [contactGdpr, setContactGdpr] = useState(true);
+  const [contactGdpr, setContactGdpr] = useState(false);
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactError, setContactError] = useState('');
   const [contactSubmitted, setContactSubmitted] = useState(false);
@@ -694,15 +695,12 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {previewGallery.map((item, idx) => (
-              <InteractiveRepelCard
-                key={item.id}
-                maxShift={10}
-                maxRotate={5}
-                onClick={() => setCurrentTab('gallery')}
-              >
-                <div
+              <InteractiveRepelCard key={item.id} maxShift={10} maxRotate={5}>
+                <button
+                  type="button"
                   data-stagger={String(idx + 1)}
-                  className="scroll-reveal group cursor-pointer relative overflow-hidden rounded-xl shadow-md bg-white aspect-[4/3] border border-slate-200 h-full hover:border-[#2563eb] transition-colors duration-300"
+                  onClick={() => setCurrentTab('gallery')}
+                  className="scroll-reveal group cursor-pointer relative overflow-hidden rounded-xl shadow-md bg-white aspect-[4/3] border border-slate-200 h-full w-full block text-left hover:border-[#2563eb] transition-colors duration-300"
                 >
                   <img
                     src={item.image}
@@ -718,7 +716,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                       {item.caption}
                     </p>
                   </div>
-                </div>
+                </button>
               </InteractiveRepelCard>
             ))}
           </div>
@@ -751,7 +749,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                     } shadow-md flex flex-col justify-between h-full hover:-translate-y-1 hover:shadow-xl transition-ui duration-300`}
                   >
                     <div className="space-y-4">
-                      <div className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
+                      <div role="img" className="flex text-[#dc2626] space-x-1" aria-label={`Vērtējums ${t.rating || 5} no 5 zvaigznēm`}>
                         {[...Array(t.rating || 5)].map((_, i) => (
                           <Star key={i} className="w-5 h-5 fill-current" aria-hidden="true" />
                         ))}

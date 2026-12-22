@@ -16,7 +16,8 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [websiteHoneypot, setWebsiteHoneypot] = useState('');
-  const [gdprConsent, setGdprConsent] = useState(true);
+  // GDPR: consent must be an explicit opt-in, never pre-ticked.
+  const [gdprConsent, setGdprConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [phoneError, setPhoneError] = useState('');
@@ -31,14 +32,23 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
   const { dialogProps } = useDialogModal(isOpen, onClose);
 
   useEffect(() => {
-    if (!isOpen) {
-      if (resetTimerRef.current !== null) {
-        window.clearTimeout(resetTimerRef.current);
-        resetTimerRef.current = null;
-      }
-      setSubmitError('');
-      setPhoneError('');
+    if (isOpen) return;
+    // Every close (X, Escape, backdrop, or after the success timer) resets the whole form.
+    // Without resetting `submitted`, reopening the dialog during the 2.5 s success delay used
+    // to show the stale "Paldies" screen forever instead of the form.
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
+    setSubmitError('');
+    setPhoneError('');
+    setSubmitted(false);
+    setName('');
+    setPhone('+371 ');
+    setEmail('');
+    setMessage('');
+    setWebsiteHoneypot('');
+    setGdprConsent(false);
   }, [isOpen]);
 
   useEffect(() => {

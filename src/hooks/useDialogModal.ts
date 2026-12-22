@@ -38,9 +38,19 @@ export function useDialogModal(isOpen: boolean, onClose: () => void) {
     if (!dialog) return;
 
     if (isOpen && !dialog.open) {
-      dialog.showModal();
+      if (typeof dialog.showModal === 'function') {
+        try {
+          dialog.showModal();
+        } catch {
+          // Fallback for browsers with a partial <dialog> implementation.
+          dialog.setAttribute('open', '');
+        }
+      } else {
+        dialog.setAttribute('open', '');
+      }
     } else if (!isOpen && dialog.open) {
-      dialog.close();
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
     }
   }, [isOpen]);
 

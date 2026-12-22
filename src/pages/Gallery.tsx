@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useId, useMemo, useRef } from 'react';
 import { GalleryItem } from '../types';
-import { getDynamicGalleryItemsAsync, fetchCloudGalleryItems } from '../data';
+import { fetchCloudGalleryItems } from '../data';
+import { GALLERY_ITEMS } from '../data/gallery';
 import LightboxModal from '../components/LightboxModal';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 import InteractiveRepelCard from '../components/InteractiveRepelCard';
@@ -16,15 +17,15 @@ const GALLERY_BATCH_SIZE = 24;
 export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProps) {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
-  const [allGalleryItems, setAllGalleryItems] = useState<GalleryItem[]>([]);
+  // Render the built-in static photos already during SSR / first client render (identical on
+  // server and client, so hydration stays clean and search engines see real gallery content).
+  const [allGalleryItems, setAllGalleryItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
   const [visibleCount, setVisibleCount] = useState<number>(GALLERY_BATCH_SIZE);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
-    getDynamicGalleryItemsAsync().then((fallbackItems) => {
-      if (active) setAllGalleryItems((prev) => (prev.length === 0 ? fallbackItems : prev));
-    });
+    // Merges cloud uploads + cloud deletions (or falls back to local/static items on error).
     fetchCloudGalleryItems().then((items) => {
       if (active) setAllGalleryItems(items);
     });
@@ -37,7 +38,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
   const [formPhone, setFormPhone] = useState('+371 ');
   const [formMessage, setFormMessage] = useState('');
   const [formHoneypot, setFormHoneypot] = useState('');
-  const [formGdpr, setFormGdpr] = useState(true);
+  const [formGdpr, setFormGdpr] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -207,7 +208,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
               Galerija
             </h1>
             <p className="hero-stagger-3 text-slate-200 max-w-xl text-base font-sans">
-              Atved bērnu uz bezmaksas izmēģinājuma treniņu! Atstāj savu vārdu un telefona numuru un mēs ar tevi sazināsimies.
+              Apskati kluba treniņu, sacensību, nometņu, eksāmenu un pasākumu mirkļus vienuviet.
             </p>
           </div>
         </div>
@@ -384,7 +385,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                 >
                   <img
                     src={item.image}
-                    alt={item.title}
+                    alt=""
                     width={400}
                     height={284}
                     loading={idx < 8 ? 'eager' : 'lazy'}

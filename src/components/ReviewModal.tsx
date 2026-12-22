@@ -2,6 +2,7 @@ import React, { useState, useEffect, useId, useRef } from 'react';
 import { X, Star, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { Testimonial } from '../types';
 import { useDialogModal } from '../hooks/useDialogModal';
+import { isLocalDevHost } from '../services/emailService';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -25,13 +26,20 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }: ReviewM
   const { dialogProps } = useDialogModal(isOpen, onClose);
 
   useEffect(() => {
-    if (!isOpen) {
-      if (resetTimerRef.current !== null) {
-        window.clearTimeout(resetTimerRef.current);
-        resetTimerRef.current = null;
-      }
-      setSubmitError('');
+    if (isOpen) return;
+    // Reset on every close so a quick X/Escape during the success delay can never leave the
+    // dialog stuck on "Paldies" the next time it is opened.
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
+    setSubmitError('');
+    setSubmitted(false);
+    setAuthor('');
+    setRole('');
+    setRating(5);
+    setText('');
+    setWebsiteHoneypot('');
   }, [isOpen]);
 
   useEffect(() => {
@@ -67,33 +75,52 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }: ReviewM
       status: 'draft',
     };
 
+    let serverAccepted = false;
+    let failureMessage = '';
+
     try {
       const res = await fetch('/api/reviews', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...newReview, website: websiteHoneypot }),
+        body: JSON.stringify({
+          author: newReview.author,
+          role: newReview.role,
+          rating: newReview.rating,
+          text: newReview.text,
+          status: 'draft',
+          website: websiteHoneypot,
+        }),
       });
 
       const isJson = Boolean(res.headers.get('content-type')?.includes('application/json'));
-      if (isJson) {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) {
-          setSubmitError(data.message || 'Neizdevās nosūtīt atsauksmi.');
-          return;
-        }
+      const data = isJson ? await res.json().catch(() => ({})) : {};
+      if (res.ok && data.success) {
+        serverAccepted = true;
+      } else {
+        failureMessage = data.message || 'Neizdevās nosūtīt atsauksmi. Lūdzu, mēģiniet vēlāk.';
       }
     } catch {
-      // Offline / local preview mode continues to localStorage fallback
+      // Network error: handled below. Never report success unless the server really stored the review.
     } finally {
       setIsSubmitting(false);
     }
 
-    try {
-      const existing = JSON.parse(localStorage.getItem('user_submitted_reviews') || '[]');
-      localStorage.setItem('user_submitted_reviews', JSON.stringify([newReview, ...existing]));
-    } catch {
-      // Ignore storage errors
+    if (!serverAccepted) {
+      if (!isLocalDevHost()) {
+        setSubmitError(
+          failureMessage ||
+            'Neizdevās nosūtīt atsauksmi. Pārbaudiet interneta savienojumu vai mēģiniet vēlāk.'
+        );
+        return;
+      }
+      // Offline static preview on localhost only: keep the draft locally so the UI can be tested.
+      try {
+        const existing = JSON.parse(localStorage.getItem('user_submitted_reviews') || '[]');
+        localStorage.setItem('user_submitted_reviews', JSON.stringify([newReview, ...existing]));
+      } catch {
+        // Ignore storage errors
+      }
     }
 
     if (onSubmitReview) {
