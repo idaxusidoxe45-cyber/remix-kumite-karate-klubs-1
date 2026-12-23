@@ -141,7 +141,7 @@
 dialog {
   opacity: 0;
   transition-property: opacity, transform, overlay, display;
-  transition-duration: 420ms;
+  transition-duration: 280ms;
   transition-timing-function: var(--ease-smooth);
   transition-behavior: allow-discrete;
 }
@@ -164,7 +164,7 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   transition-property: background-color, overlay, display;
-  transition-duration: 380ms;
+  transition-duration: 240ms;
   transition-timing-function: var(--ease-smooth);
   transition-behavior: allow-discrete;
 }
@@ -217,7 +217,6 @@ dialog:modal {
 .font-heading {
   font-family: 'Montserrat', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   font-size-adjust: from-font;
-  letter-spacing: 0.02em;
 }
 
 .font-sans {
@@ -266,7 +265,7 @@ dialog:modal {
 .scroll-progress-bar {
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress, 0));
-  background: linear-gradient(90deg, #dc2626 0%, #ef4444 50%, #2563eb 100%);
+  background: linear-gradient(90deg, #dc2626 0%, #dc2626 50%, #2563eb 50%, #2563eb 100%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -282,17 +281,9 @@ dialog:modal {
   }
 }
 
-/* Interactive Card 3D Tilt (Desktop pointer) & Touch Press (Mobile/Tablet) */
-.repel-card {
-  transform: perspective(1000px) translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 460ms var(--ease-smooth);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .repel-card:hover {
-    will-change: transform;
-  }
-}
+/* Cards are intentionally static on pointer move: the old 3D tilt/repel
+   lagged behind the cursor, blurred text and added a scroll/resize listener per card.
+   Tactile press feedback now comes from fast active:scale utilities on the controls. */
 
 /* GPU-composited animations visible across iPhone, Android, Tablets & Windows */
 @keyframes emberFloat {

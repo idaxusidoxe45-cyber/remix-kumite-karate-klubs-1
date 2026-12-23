@@ -42,17 +42,17 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
 
   return (
     <>
-      {mobileMenuOpen && (
-        <div
-          aria-hidden="true"
-          onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/65 xl:hidden animate-fadeIn"
-        />
-      )}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileMenuOpen(false)}
+        className={`fixed inset-0 z-40 bg-black/65 xl:hidden transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
 
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full max-w-full bg-[#0a0a0c]/97 shadow-lg border-b border-[#1e293b]"
+        className="sticky top-0 z-50 w-full max-w-full bg-[#0a0a0c] border-b border-[#1e293b]"
       >
         <nav aria-label="Galvenā navigācija">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">

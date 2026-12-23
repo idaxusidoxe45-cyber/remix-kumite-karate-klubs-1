@@ -228,18 +228,6 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
     <div className="text-[#0f172a]">
       {/* Hero Section - Red (Aka), Blue (Ao), White & Black Championship Style */}
       <section className="relative bg-[#0a0a0c] text-white overflow-hidden py-14 sm:py-22 lg:py-32 border-b-8 border-[#dc2626]">
-        {/* Dual Red/Blue GPU-composited radial halos visible across mobile, tablet & desktop */}
-        <div
-          aria-hidden="true"
-          className="ambient-orb-primary z-10 absolute -right-24 top-1/4 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(220, 38, 38, 0.36) 0%, transparent 65%)' }}
-        />
-        <div
-          aria-hidden="true"
-          className="ambient-orb-secondary z-10 absolute -left-24 bottom-0 w-72 h-72 sm:w-[380px] sm:h-[380px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(37, 99, 235, 0.30) 0%, transparent 65%)' }}
-        />
-
         <img
           src="/assets_gallery/trenini/karate-web-17.webp"
           srcSet="/assets_gallery/trenini/karate-web-17-800w.webp 800w, /assets_gallery/trenini/karate-web-17.webp 1600w"
@@ -260,20 +248,8 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center lg:text-left max-w-3xl">
-            <div className="hero-stagger-1 flex items-center justify-center lg:justify-start gap-2.5 mb-4 sm:mb-5">
-              <Logo variant="dark" className="hidden sm:block w-10 h-10 shadow-lg flex-shrink-0" />
-              <span className="inline-block text-center bg-[#1e293b]/95 border border-slate-700 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs uppercase tracking-wider text-slate-100 font-heading font-bold shadow-sm leading-snug">
-                <span className="hidden sm:inline">Kumite Karate Klubs • </span>
-                <span className="text-[#f87171]">Vairāk</span>
-                <span className="text-slate-400 mx-1.5">•</span>
-                <span className="text-[#60a5fa]">Ātrāk</span>
-                <span className="text-slate-400 mx-1.5">•</span>
-                <span className="text-white">Spēcīgāk</span>
-              </span>
-            </div>
-
-            <h1 className="hero-stagger-2 fluid-hero-title font-heading text-white tracking-[-0.03em] font-extrabold mb-4 sm:mb-5 text-balance">
-              Izmēģini karatē nodarbības un palīdzi savam bērnam kļūt <span className="text-[#f87171]">pārliecinātākam</span>
+            <h1 className="hero-stagger-1 fluid-hero-title font-heading text-white tracking-[-0.03em] font-extrabold mb-4 sm:mb-5 text-balance">
+              Pārliecība sākas ar <span className="text-[#f87171]">pirmo treniņu</span>
             </h1>
             <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 font-sans mb-7 sm:mb-9 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               Kumite Karatē klubs piedāvā jautras un attīstošas karatē un fiziskās sagatavotības nodarbības zēniem un meitenēm no 5 gadu vecuma Rīgā, apvienojot tradicionālo japāņu garu un mūsdienu metodiku.

@@ -18,7 +18,6 @@ const Admin = lazy(() => import('./pages/Admin'));
 
 const TrialModal = lazy(() => import('./components/TrialModal'));
 const ReviewModal = lazy(() => import('./components/ReviewModal'));
-const JapaneseBackground = lazy(() => import('./components/JapaneseBackground'));
 
 const PageLoader = () => (
   <div className="min-h-[60dvh] flex items-center justify-center bg-[#ffffff]" role="status" aria-label="Ielādē saturu">
@@ -72,7 +71,6 @@ export default function App({ preloadedPages }: AppProps) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [trialEverOpened, setTrialEverOpened] = useState(false);
   const [reviewEverOpened, setReviewEverOpened] = useState(false);
-  const [bgMounted, setBgMounted] = useState(false);
 
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -94,18 +92,6 @@ export default function App({ preloadedPages }: AppProps) {
     setReviewEverOpened(true);
     setReviewModalOpen(true);
   };
-
-  // Mount the ambient background on all public pages (desktop and touch), unless the
-  // visitor prefers reduced motion. It is intentionally slow and compositor-only.
-  useEffect(() => {
-    if (isAdminRoute) return;
-
-    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setBgMounted(!reducedMq.matches);
-    sync();
-    reducedMq.addEventListener?.('change', sync);
-    return () => reducedMq.removeEventListener?.('change', sync);
-  }, [isAdminRoute]);
 
   // The two modal chunks are tiny (~3 KB each). Warm them during idle time after the first
   // paint so the first tap on "Pieteikties" opens instantly instead of waiting for a chunk
@@ -180,11 +166,6 @@ export default function App({ preloadedPages }: AppProps) {
         Pāriet uz galveno saturu
       </a>
       <ScrollManager />
-      {bgMounted && (
-        <Suspense fallback={null}>
-          <JapaneseBackground />
-        </Suspense>
-      )}
       <Navbar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
