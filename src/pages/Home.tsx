@@ -239,17 +239,29 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
           loading="eager"
           decoding="sync"
           fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover opacity-50 saturate-[0.85] contrast-110 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-40 grayscale contrast-125 pointer-events-none select-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/60 to-[#0a0a0c]/65 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/55 to-[#0a0a0c]/75 pointer-events-none"
         />
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center lg:text-left max-w-3xl">
-            <h1 className="hero-stagger-1 fluid-hero-title font-heading text-white tracking-[-0.03em] font-extrabold mb-4 sm:mb-5 text-balance">
-              Pārliecība sākas ar <span className="text-[#f87171]">pirmo treniņu</span>
+            <div className="hero-stagger-1 flex items-center justify-center lg:justify-start gap-2.5 mb-4 sm:mb-5">
+              <Logo variant="dark" className="hidden sm:block w-10 h-10 shadow-lg flex-shrink-0" />
+              <span className="inline-block text-center bg-[#1e293b]/95 border border-slate-700 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs uppercase tracking-wider text-slate-100 font-heading font-bold shadow-sm leading-snug">
+                <span className="hidden sm:inline">Kumite Karate Klubs • </span>
+                <span className="text-[#f87171]">Vairāk</span>
+                <span className="text-slate-400 mx-1.5">•</span>
+                <span className="text-[#60a5fa]">Ātrāk</span>
+                <span className="text-slate-400 mx-1.5">•</span>
+                <span className="text-white">Spēcīgāk</span>
+              </span>
+            </div>
+
+            <h1 className="hero-stagger-2 fluid-hero-title font-heading text-white uppercase tracking-tight font-extrabold mb-4 sm:mb-5">
+              Izmēģini karatē nodarbības un palīdzi savam bērnam kļūt pārliecinātākam
             </h1>
             <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 font-sans mb-7 sm:mb-9 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               Kumite Karatē klubs piedāvā jautras un attīstošas karatē un fiziskās sagatavotības nodarbības zēniem un meitenēm no 5 gadu vecuma Rīgā, apvienojot tradicionālo japāņu garu un mūsdienu metodiku.
@@ -266,7 +278,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
               <button
                 type="button"
                 onClick={() => setCurrentTab('about')}
-                className="w-full sm:w-auto min-h-[48px] bg-white/[0.08] hover:bg-[#2563eb] text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-ui active:scale-[0.97] rounded-xl border border-white/25 hover:border-white/60 shadow-md cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] bg-[#1e293b]/95 hover:bg-[#2563eb] text-white font-heading text-sm xs:text-base sm:text-lg uppercase tracking-wider px-4 sm:px-8 py-3.5 sm:py-4 font-bold transition-ui active:scale-[0.97] rounded-xl border border-[#2563eb]/60 hover:border-white shadow-md cursor-pointer"
               >
                 Uzzini vairāk
               </button>

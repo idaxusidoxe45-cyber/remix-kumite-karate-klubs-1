@@ -127,8 +127,8 @@ export default function AboutClub({
             <span className="hero-stagger-1 text-xs sm:text-sm uppercase tracking-widest text-[#60a5fa] font-heading font-bold block mb-2">
               Kopš 2023
             </span>
-            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white font-extrabold tracking-[-0.035em] mb-6 leading-[1.05] text-balance">
-              Par mums
+            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white uppercase font-bold tracking-tight mb-6 leading-tight">
+              Par Mums
             </h1>
             <div className="hero-stagger-3">
               <a

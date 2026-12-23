@@ -281,9 +281,17 @@ dialog:modal {
   }
 }
 
-/* Cards are intentionally static on pointer move: the old 3D tilt/repel
-   lagged behind the cursor, blurred text and added a scroll/resize listener per card.
-   Tactile press feedback now comes from fast active:scale utilities on the controls. */
+/* Interactive Card 3D Tilt (Desktop pointer) & Touch Press (Mobile/Tablet) */
+.repel-card {
+  transform: perspective(1000px) translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 460ms var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .repel-card:hover {
+    will-change: transform;
+  }
+}
 
 /* GPU-composited animations visible across iPhone, Android, Tablets & Windows */
 @keyframes emberFloat {

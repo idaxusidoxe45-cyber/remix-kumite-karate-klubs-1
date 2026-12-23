@@ -137,8 +137,8 @@ export default function Schedule({ openTrialModal }: ScheduleProps) {
             <span className="hero-stagger-1 text-xs sm:text-sm uppercase tracking-widest text-[#60a5fa] font-heading font-bold block mb-2">
               Kumite Karate Klubs
             </span>
-            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white font-extrabold tracking-[-0.035em] mb-6 leading-[1.05] text-balance">
-              Nodarbību grafiks
+            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white uppercase font-bold tracking-tight mb-6 leading-tight">
+              Nodarbību Grafiks
             </h1>
             <div className="hero-stagger-3">
               <button

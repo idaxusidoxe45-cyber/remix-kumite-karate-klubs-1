@@ -4,6 +4,7 @@ import { fetchCloudGalleryItems } from '../data';
 import { GALLERY_ITEMS } from '../data/gallery';
 import LightboxModal from '../components/LightboxModal';
 import { CheckCircle, AlertCircle } from 'lucide-react';
+import InteractiveRepelCard from '../components/InteractiveRepelCard';
 import { sendFormToEmail } from '../services/emailService';
 import { formatLatvianPhoneNumber, isValidLatvianPhoneNumber } from '../utils/phone';
 
@@ -204,7 +205,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
             <span className="hero-stagger-1 text-xs sm:text-sm uppercase tracking-widest text-[#60a5fa] font-heading font-bold block mb-2">
               Kumite Karate Klubs
             </span>
-            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white font-extrabold tracking-[-0.035em] mb-4 leading-[1.05] text-balance">
+            <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-6xl font-heading text-white uppercase font-bold tracking-tight mb-4 leading-tight">
               Galerija
             </h1>
             <p className="hero-stagger-3 text-slate-200 max-w-xl text-base font-sans">
@@ -240,12 +241,17 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
             className="animate-fadeIn grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 p-1 sm:p-4"
           >
             {displayedItems.map((item, idx) => (
-              <div key={item.id} className="h-44 sm:h-64">
+              <InteractiveRepelCard
+                key={item.id}
+                maxShift={8}
+                maxRotate={3}
+                className="h-44 sm:h-64"
+              >
                 <button
                   type="button"
                   onClick={() => setSelectedImageIndex(idx)}
                   aria-label={`Atvērt foto: ${item.title}`}
-                  className="scroll-reveal relative w-full h-full text-left overflow-hidden rounded-lg bg-[#0a0a0c] border border-slate-200 group shadow-md hover:border-[#2563eb] active:scale-[0.985] transition-ui cursor-pointer block"
+                  className="scroll-reveal relative w-full h-full text-left overflow-hidden rounded-xl bg-[#0a0a0c] border border-slate-200 group shadow-lg hover:border-[#2563eb] active:scale-[0.98] transition-ui cursor-pointer block"
                 >
                   <img
                     src={item.image}
@@ -257,13 +263,13 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-opacity duration-300 flex items-end">
+                  <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                     <span className="inline-block px-2 py-0.5 rounded bg-black/70 text-white font-semibold text-[11px] sm:text-xs leading-tight">
                       {item.title}
                     </span>
                   </div>
                 </button>
-              </div>
+              </InteractiveRepelCard>
             ))}
           </div>
 
@@ -286,7 +292,8 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
       {/* Trial Form ? placed after the gallery so photos are the first content */}
       <section className="py-12 bg-[#f8fafc] border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#0a0a0c] text-white p-6 sm:p-8 rounded-2xl shadow-2xl border-2 border-slate-800 border-t-4 border-t-[#2563eb]">
+          <InteractiveRepelCard maxShift={10} maxRotate={4}>
+            <div className="bg-[#0a0a0c] text-white p-6 sm:p-8 rounded-2xl shadow-2xl border-2 border-slate-800 border-t-4 border-t-[#2563eb]">
               <h2 className="text-2xl sm:text-3xl font-heading text-white uppercase font-bold tracking-wide mb-2">
                 Iepazīšanas nodarbība bezmaksas
               </h2>
@@ -409,6 +416,7 @@ export default function Gallery({ openTrialModal: _openTrialModal }: GalleryProp
                 </form>
               )}
             </div>
+          </InteractiveRepelCard>
         </div>
       </section>
 
