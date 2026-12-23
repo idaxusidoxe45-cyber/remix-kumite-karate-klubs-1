@@ -203,7 +203,7 @@ export async function permanentlyDeleteItem(trashId: string, knownItem?: TrashIt
   const current = getStoredTrashItems();
   const target = knownItem ?? current.find((t) => t.id === trashId);
 
-  const res = await fetch(`/api/trash?id=${encodeURIComponent(trashId)}&permanent=true`, {
+  const res = await fetch(`/api/trash?id=${encodeURIComponent(trashId)}`, {
     method: 'DELETE',
     credentials: 'include',
   });
@@ -227,7 +227,7 @@ export async function permanentlyDeleteItem(trashId: string, knownItem?: TrashIt
 }
 
 export async function emptyTrash(): Promise<void> {
-  const res = await fetch('/api/trash?clearAll=true&permanent=true', {
+  const res = await fetch('/api/trash?clearAll=true', {
     method: 'DELETE',
     credentials: 'include',
   });

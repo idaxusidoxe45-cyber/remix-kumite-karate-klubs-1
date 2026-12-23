@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+const KUMITE_PARTICLES = [
+  { top: '14%', left: '10%', tone: 'red', size: 'w-2.5 h-2.5', duration: '11s', delay: '0s' },
+  { top: '26%', left: '86%', tone: 'blue', size: 'w-3 h-3', duration: '13s', delay: '1.2s' },
+  { top: '52%', left: '16%', tone: 'blue', size: 'w-2 h-2', duration: '14s', delay: '2.1s' },
+  { top: '66%', left: '80%', tone: 'red', size: 'w-2.5 h-2.5', duration: '12s', delay: '0.7s' },
+  { top: '82%', left: '34%', tone: 'red', size: 'w-2 h-2', duration: '15s', delay: '1.8s' },
+  { top: '42%', left: '62%', tone: 'blue', size: 'w-2 h-2', duration: '12.5s', delay: '2.6s' },
+] as const;
+
 /**
  * Lightweight, cross-platform ambient Aka (Red) & Ao (Blue) Sumi-e background accents.
  * Uses pure GPU compositor CSS animations on both mobile and desktop,
@@ -27,9 +36,8 @@ export default function JapaneseBackground() {
         if (!containerRef.current) return;
         const px = ((clientX / window.innerWidth - 0.5) * 24).toFixed(1);
         const py = ((clientY / window.innerHeight - 0.5) * 24).toFixed(1);
-        // One composited transform on the whole ambient layer; the orb keyframes stay
-        // independent and are not recalculated on every mouse move.
-        containerRef.current.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+        containerRef.current.style.setProperty('--bg-px', `${px}px`);
+        containerRef.current.style.setProperty('--bg-py', `${py}px`);
       });
     };
 
@@ -60,6 +68,20 @@ export default function JapaneseBackground() {
           background: 'radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 68%)',
         }}
       />
+
+      {KUMITE_PARTICLES.map((p, i) => (
+        <span
+          key={i}
+          className={`ambient-spark absolute ${p.size} rounded-full`}
+          style={{
+            top: p.top,
+            left: p.left,
+            backgroundColor: p.tone === 'red' ? 'rgba(220, 38, 38, 0.34)' : 'rgba(37, 99, 235, 0.30)',
+            animationDuration: p.duration,
+            animationDelay: p.delay,
+          }}
+        />
+      ))}
     </div>
   );
 }

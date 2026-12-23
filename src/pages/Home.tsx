@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useId, useRef, startTransition } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageTab, Testimonial, GalleryItem } from '../types';
 import {
@@ -191,8 +191,8 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
   useEffect(() => {
     setTestimonials(getDynamicTestimonials());
     setGalleryList(getDynamicGalleryItems());
-    fetchCloudTestimonials().then((revs) => startTransition(() => setTestimonials(revs)));
-    fetchCloudGalleryItems({ previewOnly: true }).then((items) => startTransition(() => setGalleryList(items)));
+    fetchCloudTestimonials().then((revs) => setTestimonials(revs));
+    fetchCloudGalleryItems({ previewOnly: true }).then((items) => setGalleryList(items));
   }, []);
 
   const previewGallery = galleryList.slice(0, 3);
@@ -228,10 +228,22 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
     <div className="text-[#0f172a]">
       {/* Hero Section - Red (Aka), Blue (Ao), White & Black Championship Style */}
       <section className="relative bg-[#0a0a0c] text-white overflow-hidden py-14 sm:py-22 lg:py-32 border-b-8 border-[#dc2626]">
+        {/* Dual Red/Blue GPU-composited radial halos visible across mobile, tablet & desktop */}
+        <div
+          aria-hidden="true"
+          className="ambient-orb-primary z-10 absolute -right-24 top-1/4 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(220, 38, 38, 0.36) 0%, transparent 65%)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="ambient-orb-secondary z-10 absolute -left-24 bottom-0 w-72 h-72 sm:w-[380px] sm:h-[380px] rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(37, 99, 235, 0.30) 0%, transparent 65%)' }}
+        />
+
         <img
           src="/assets_gallery/trenini/karate-web-17.webp"
           srcSet="/assets_gallery/trenini/karate-web-17-800w.webp 800w, /assets_gallery/trenini/karate-web-17.webp 1600w"
-          sizes="(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw"
+          sizes="100vw"
           width={1600}
           height={1066}
           alt=""
@@ -260,7 +272,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
               </span>
             </div>
 
-            <h1 className="hero-stagger-2 fluid-hero-title font-heading text-white uppercase tracking-tight font-extrabold mb-4 sm:mb-5">
+            <h1 className="hero-stagger-2 fluid-hero-title font-heading text-white uppercase tracking-tight font-extrabold mb-4 sm:mb-5 break-words">
               Izmēģini karatē nodarbības un palīdzi savam bērnam kļūt pārliecinātākam
             </h1>
             <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 font-sans mb-7 sm:mb-9 leading-relaxed max-w-2xl mx-auto lg:mx-0">
@@ -300,7 +312,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <div className="w-24 h-1 kumite-aka-ao-bar mx-auto mt-4 rounded-full stripe-draw" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {ageGroupCards.map((group, idx) => (
               <InteractiveRepelCard
                 key={group.age}
@@ -355,7 +367,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <div className="w-24 h-1 kumite-aka-ao-bar mx-auto mt-4 rounded-full" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <InteractiveRepelCard maxShift={10} maxRotate={4}>
               <div data-stagger="1" className="scroll-reveal bg-[#f8fafc] rounded-2xl p-7 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between h-full hover:border-[#dc2626] hover:bg-white hover:shadow-xl transition-ui duration-300">
                 <div>
@@ -523,7 +535,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                         if (formError) setFormError('');
                       }}
                       placeholder="Jūsu vārds"
-                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                     />
                   </div>
                   <div>
@@ -550,7 +562,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                       aria-invalid={Boolean(formError) || undefined}
                       aria-describedby={formError ? trialErrorId : undefined}
                       placeholder="+371 29177274"
-                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base font-mono"
+                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base font-mono"
                     />
                   </div>
                   <div>
@@ -568,7 +580,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                       value={formMessage}
                       onChange={(e) => setFormMessage(e.target.value)}
                       placeholder="Jūsu ziņa vai bērna vecums..."
-                      className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                      className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                     />
                   </div>
                   <label htmlFor="home-trial-gdpr" className="flex items-start space-x-3 pt-1 cursor-pointer min-h-[44px]">
@@ -681,7 +693,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {previewGallery.map((item, idx) => (
               <InteractiveRepelCard key={item.id} maxShift={10} maxRotate={5}>
                 <button
@@ -724,7 +736,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
             <div className="w-24 h-1 kumite-aka-ao-bar mx-auto mt-4 rounded-full" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {testimonials
               .filter((t) => t.status === 'published')
               .slice(0, 3)
@@ -858,7 +870,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                         if (contactError) setContactError('');
                       }}
                       placeholder="Vārds"
-                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                     />
                   </div>
                   <div>
@@ -887,7 +899,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                       aria-invalid={Boolean(contactError) || undefined}
                       aria-describedby={contactError ? contactErrorId : undefined}
                       placeholder="E-pasta adrese"
-                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                      className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                     />
                   </div>
                   <div>
@@ -909,7 +921,7 @@ export default function Home({ setCurrentTab, openTrialModal, openReviewModal }:
                         if (contactError) setContactError('');
                       }}
                       placeholder="Jūsu ziņa"
-                      className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                      className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                     />
                   </div>
                   <label htmlFor="home-contact-gdpr" className="flex items-start space-x-3 pt-1 cursor-pointer min-h-[44px]">

@@ -207,7 +207,7 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
                     if (submitError) setSubmitError('');
                   }}
                   placeholder="Jūsu vārds"
-                  className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                  className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                 />
               </div>
 
@@ -230,7 +230,7 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
                     aria-invalid={Boolean(phoneError) || undefined}
                     aria-describedby={phoneError ? phoneErrorId : undefined}
                     placeholder="+371 29177274"
-                    className={`w-full min-h-[44px] bg-[#0a0a0c] border rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base font-mono ${
+                    className={`w-full min-h-[44px] bg-[#0a0a0c] border rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base font-mono ${
                       phoneError ? 'border-red-500' : 'border-slate-600 hover:border-slate-500'
                     }`}
                   />
@@ -252,7 +252,7 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="epasts@epasts.lv"
-                    className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                    className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                   />
                 </div>
               </div>
@@ -275,7 +275,7 @@ export default function TrialModal({ isOpen, onClose }: TrialModalProps) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Jūsu ziņa vai bērna vecums..."
-                  className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] text-base"
+                  className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-[#2563eb] text-base"
                 />
               </div>
 

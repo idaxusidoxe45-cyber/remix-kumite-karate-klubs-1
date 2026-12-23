@@ -18,6 +18,7 @@ const Admin = lazy(() => import('./pages/Admin'));
 
 const TrialModal = lazy(() => import('./components/TrialModal'));
 const ReviewModal = lazy(() => import('./components/ReviewModal'));
+const JapaneseBackground = lazy(() => import('./components/JapaneseBackground'));
 
 const PageLoader = () => (
   <div className="min-h-[60dvh] flex items-center justify-center bg-[#ffffff]" role="status" aria-label="Ielādē saturu">
@@ -71,6 +72,7 @@ export default function App({ preloadedPages }: AppProps) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [trialEverOpened, setTrialEverOpened] = useState(false);
   const [reviewEverOpened, setReviewEverOpened] = useState(false);
+  const [bgMounted, setBgMounted] = useState(false);
 
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -93,33 +95,41 @@ export default function App({ preloadedPages }: AppProps) {
     setReviewModalOpen(true);
   };
 
-  // The two modal chunks are tiny (~3 KB each). Warm them during idle time after the first
-  // paint so the first tap on "Pieteikties" opens instantly instead of waiting for a chunk
-  // download + parse on a slow connection.
+  // Mount ambient background immediately post-hydration and defer secondary route prefetch until idle
   useEffect(() => {
-    if (isAdminRoute || typeof window === 'undefined') return;
+    if (isAdminRoute) return;
 
-    const prefetchModals = () => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setBgMounted(true);
+    }
+
+    const scheduleIdle =
+      typeof window.requestIdleCallback === 'function'
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 1800 })
+        : (cb: () => void) => window.setTimeout(cb, 800);
+
+    const cancelIdle =
+      typeof window.cancelIdleCallback === 'function'
+        ? (id: number) => window.cancelIdleCallback(id)
+        : (id: number) => window.clearTimeout(id);
+
+    const prefetchTimer = scheduleIdle(() => {
       const conn = (
         navigator as Navigator & {
           connection?: { saveData?: boolean; effectiveType?: string };
         }
       ).connection;
-      if (conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')) return;
-      void import('./components/TrialModal');
-      void import('./components/ReviewModal');
-    };
+      const isSlowConnection = ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '');
+      if (!conn?.saveData && !isSlowConnection) {
+        void import('./pages/Schedule');
+        void import('./pages/Contacts');
+        void import('./pages/Coaches');
+        void import('./pages/AboutClub');
+        void import('./pages/Gallery');
+      }
+    });
 
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof idleWindow.requestIdleCallback === 'function') {
-      const id = idleWindow.requestIdleCallback(prefetchModals, { timeout: 3500 });
-      return () => idleWindow.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(prefetchModals, 2500);
-    return () => window.clearTimeout(timer);
+    return () => cancelIdle(prefetchTimer);
   }, [isAdminRoute]);
 
   const getTabFromPath = (path: string): PageTab => {
@@ -166,6 +176,11 @@ export default function App({ preloadedPages }: AppProps) {
         Pāriet uz galveno saturu
       </a>
       <ScrollManager />
+      {bgMounted && (
+        <Suspense fallback={null}>
+          <JapaneseBackground />
+        </Suspense>
+      )}
       <Navbar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}

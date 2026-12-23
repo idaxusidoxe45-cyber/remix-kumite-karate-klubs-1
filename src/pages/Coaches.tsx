@@ -109,7 +109,7 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
         <img
           src="/assets_coaches/marikanikolajs-52-scaled.webp"
           srcSet="/assets_coaches/marikanikolajs-52-800w.webp 800w, /assets_coaches/marikanikolajs-52-scaled.webp 1707w"
-          sizes="(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw"
+          sizes="100vw"
           width={1707}
           height={2560}
           alt="Treneris Nikolajs Bodrovs"
@@ -268,9 +268,6 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
                     controls
                     playsInline
                     preload="none"
-                    {...({ loading: 'lazy' } as unknown as React.VideoHTMLAttributes<HTMLVideoElement>)}
-                    width={720}
-                    height={1280}
                     poster="/assets_video/thumb-individuali.webp"
                     className="w-full h-full object-cover"
                   >
@@ -289,9 +286,6 @@ export default function Coaches({ openTrialModal }: CoachesProps) {
                     controls
                     playsInline
                     preload="none"
-                    {...({ loading: 'lazy' } as unknown as React.VideoHTMLAttributes<HTMLVideoElement>)}
-                    width={720}
-                    height={1280}
                     poster="/assets_video/thumb-grupa.webp"
                     className="w-full h-full object-cover"
                   >

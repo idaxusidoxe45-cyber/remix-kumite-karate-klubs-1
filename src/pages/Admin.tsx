@@ -761,8 +761,6 @@ export default function Admin() {
     form.append('timestamp', String(signData.timestamp));
     form.append('signature', signData.signature);
     form.append('folder', signData.folder);
-    form.append('allowed_formats', signData.allowedFormats || 'webp');
-    form.append('unique_filename', signData.uniqueFilename || 'true');
 
     const upRes = await fetch(`https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`, {
       method: 'POST',

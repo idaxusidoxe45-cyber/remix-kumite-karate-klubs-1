@@ -124,10 +124,10 @@
 }
 
 :root {
-  --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-jelly: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --default-transition-duration: 320ms;
-  --default-transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --default-transition-duration: 280ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --target-size: 24px;
 }
 
@@ -141,7 +141,7 @@
 dialog {
   opacity: 0;
   transition-property: opacity, transform, overlay, display;
-  transition-duration: 280ms;
+  transition-duration: 320ms;
   transition-timing-function: var(--ease-smooth);
   transition-behavior: allow-discrete;
 }
@@ -156,26 +156,26 @@ dialog[open] {
   }
 }
 
-/* Dialog entry/exit: compositor-only opacity + transform. A full-screen animated
-   backdrop-filter repainted the entire viewport on every frame on weak phones, so the
-   backdrop uses a solid translucent colour instead. */
 dialog::backdrop {
   background-color: rgba(10, 10, 12, 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
-  transition-property: background-color, overlay, display;
-  transition-duration: 240ms;
+  transition-property: background-color, backdrop-filter, overlay, display;
+  transition-duration: 320ms;
   transition-timing-function: var(--ease-smooth);
   transition-behavior: allow-discrete;
 }
 
 dialog[open]::backdrop {
   background-color: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(4px);
 }
 
 @starting-style {
   dialog[open]::backdrop {
     background-color: rgba(10, 10, 12, 0);
+    backdrop-filter: blur(0px);
   }
 }
 
@@ -217,6 +217,7 @@ dialog:modal {
 .font-heading {
   font-family: 'Montserrat', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   font-size-adjust: from-font;
+  letter-spacing: 0.02em;
 }
 
 .font-sans {
@@ -235,11 +236,8 @@ dialog:modal {
 
 /* Fluid responsive display typography (max <= 2.5x min to honor 200% browser zoom) */
 .fluid-hero-title {
-  font-size: clamp(1.55rem, 1.15rem + 2.6vw, 3.75rem);
+  font-size: clamp(1.75rem, 1.15rem + 2.6vw, 3.75rem);
   line-height: 1.12;
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: none;
 }
 
 .fluid-section-title {
@@ -265,7 +263,7 @@ dialog:modal {
 .scroll-progress-bar {
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress, 0));
-  background: linear-gradient(90deg, #dc2626 0%, #dc2626 50%, #2563eb 50%, #2563eb 100%);
+  background: linear-gradient(90deg, #dc2626 0%, #ef4444 50%, #2563eb 100%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -284,7 +282,7 @@ dialog:modal {
 /* Interactive Card 3D Tilt (Desktop pointer) & Touch Press (Mobile/Tablet) */
 .repel-card {
   transform: perspective(1000px) translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 460ms var(--ease-smooth);
+  transition: transform 360ms var(--ease-smooth);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -296,36 +294,36 @@ dialog:modal {
 /* GPU-composited animations visible across iPhone, Android, Tablets & Windows */
 @keyframes emberFloat {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  50% { transform: translate3d(8px, -14px, 0) rotate(70deg) scale(1.06); }
+  50% { transform: translate3d(12px, -22px, 0) rotate(120deg) scale(1.12); }
 }
 
 @keyframes orbBreathe {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.28; }
-  50% { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.42; }
+  0%, 100% { transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1); opacity: 0.28; }
+  50% { transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1.07); opacity: 0.42; }
 }
 
 @keyframes orbBreatheAlt {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.24; }
-  50% { transform: translate3d(0, 0, 0) scale(1.06); opacity: 0.38; }
+  0%, 100% { transform: translate3d(calc(var(--bg-px, 0px) * -0.7), calc(var(--bg-py, 0px) * -0.7), 0) scale(1); opacity: 0.24; }
+  50% { transform: translate3d(calc(var(--bg-px, 0px) * -0.7), calc(var(--bg-py, 0px) * -0.7), 0) scale(1.09); opacity: 0.38; }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes softPop {
-  from { opacity: 0; transform: scale(0.9); }
+  from { opacity: 0; transform: scale(0.84); }
   to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes heroEnter {
-  from { opacity: 0.92; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0.92; transform: translate3d(0, 12px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes pageEnter {
-  from { opacity: 0.94; transform: translate3d(0, 4px, 0); }
+  from { opacity: 0.94; transform: translate3d(0, 6px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -335,25 +333,25 @@ dialog:modal {
 }
 
 @keyframes smoothScrollReveal {
-  from { opacity: 0.05; transform: translate3d(0, 16px, 0) scale(0.992); }
+  from { opacity: 0.05; transform: translate3d(0, 22px, 0) scale(0.982); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 460ms var(--ease-smooth) both;
+  animation: fadeIn 360ms var(--ease-smooth) both;
 }
 
 .animate-softPop {
-  animation: softPop 560ms var(--ease-jelly) both;
+  animation: softPop 460ms var(--ease-jelly) both;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .ambient-orb-primary {
-    animation: orbBreathe 15s ease-in-out infinite;
+    animation: orbBreathe 9s ease-in-out infinite;
   }
 
   .ambient-orb-secondary {
-    animation: orbBreatheAlt 18s ease-in-out infinite;
+    animation: orbBreatheAlt 11s ease-in-out infinite;
   }
 
   .ambient-spark {
@@ -368,31 +366,29 @@ dialog:modal {
     animation-play-state: paused;
   }
 
-
-
   .hero-enter {
-    animation: heroEnter 460ms var(--ease-smooth) both;
+    animation: heroEnter 340ms var(--ease-smooth) both;
   }
 
   .hero-stagger-1 {
-    animation: heroEnter 400ms var(--ease-smooth) 60ms both;
+    animation: heroEnter 300ms var(--ease-smooth) 30ms both;
   }
 
   .hero-stagger-2 {
-    animation: heroEnter 460ms var(--ease-smooth) 120ms both;
+    animation: heroEnter 340ms var(--ease-smooth) 65ms both;
   }
 
   .hero-stagger-3 {
-    animation: heroEnter 520ms var(--ease-smooth) 180ms both;
+    animation: heroEnter 380ms var(--ease-smooth) 110ms both;
   }
 
   .stripe-draw {
     transform-origin: left center;
-    animation: stripeSweep 720ms var(--ease-smooth) 120ms both;
+    animation: stripeSweep 540ms var(--ease-smooth) 80ms both;
   }
 
   .page-enter {
-    animation: pageEnter 340ms var(--ease-smooth) both;
+    animation: pageEnter 240ms var(--ease-smooth) both;
   }
 
   /* Native CSS Scroll-Driven Reveal (Chrome, Edge, Safari 26+, Firefox 159+) */
@@ -400,16 +396,16 @@ dialog:modal {
     .scroll-reveal {
       animation: smoothScrollReveal 1s linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 30%;
+      animation-range: entry 0% entry 24%;
     }
   }
 
   /* IntersectionObserver fallback for iOS Safari / older browsers */
   html[data-js-reveal="1"] .scroll-reveal {
     opacity: 0.01;
-    transform: translate3d(0, 16px, 0) scale(0.992);
+    transform: translate3d(0, 22px, 0) scale(0.985);
     transition-property: opacity, transform;
-    transition-duration: 720ms;
+    transition-duration: 520ms;
     transition-timing-function: var(--ease-smooth);
     transition-delay: var(--reveal-delay, 0ms);
   }
@@ -446,47 +442,19 @@ dialog:modal {
   }
 }
 
-/* Mobile nav drawer: an overlay below the sticky header, animated only with
-   transform + opacity (no layout/paint on every frame). */
-.drawer-grid {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  display: block;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, -10px, 0);
-  transition-property: opacity, transform, visibility;
-  transition-duration: 340ms, 420ms, 420ms;
-  transition-timing-function: var(--ease-smooth), var(--ease-smooth), step-end;
-}
-
-.drawer-grid[data-open="true"] {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate3d(0, 0, 0);
-  transition-timing-function: var(--ease-smooth), var(--ease-smooth), step-start;
-}
-
-.drawer-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* Accessible FAQ accordion: keeps its in-flow expansion, with content fading/sliding in. */
+/* Mobile nav drawer & accessible FAQ accordion collapsible grids */
+.drawer-grid,
 .accordion-grid {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   transition-property: grid-template-rows, opacity, visibility;
-  transition-duration: 420ms, 320ms, 420ms;
+  transition-duration: 360ms, 280ms, 360ms;
   transition-timing-function: var(--ease-smooth), ease-out, step-end;
 }
 
+.drawer-grid[data-open="true"],
 .accordion-grid[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
@@ -494,16 +462,19 @@ dialog:modal {
   transition-timing-function: var(--ease-smooth), ease-out, step-start;
 }
 
+.drawer-inner,
 .accordion-inner {
   min-height: 0;
   overflow: hidden;
 }
 
+.drawer-content,
 .accordion-content {
-  transform: translate3d(0, -6px, 0);
-  transition: transform 400ms var(--ease-smooth);
+  transform: translate3d(0, -8px, 0);
+  transition: transform 360ms var(--ease-smooth);
 }
 
+.drawer-grid[data-open="true"] .drawer-content,
 .accordion-grid[data-open="true"] .accordion-content {
   transform: translate3d(0, 0, 0);
 }
@@ -514,7 +485,7 @@ dialog:modal {
   visibility: hidden;
   transform: translate3d(0, 6px, 0) scale(0.985);
   transition-property: opacity, transform, visibility;
-  transition-duration: 340ms, 340ms, 340ms;
+  transition-duration: 260ms, 260ms, 260ms;
   transition-timing-function: var(--ease-smooth), var(--ease-smooth), step-end;
 }
 
@@ -528,7 +499,7 @@ dialog:modal {
 /* Cookie consent banner entry/exit */
 .cookie-banner {
   opacity: 1;
-  transition: opacity 400ms var(--ease-smooth), transform 400ms var(--ease-smooth);
+  transition: opacity 320ms var(--ease-smooth), transform 320ms var(--ease-smooth);
 }
 
 @media (prefers-reduced-motion: no-preference) {

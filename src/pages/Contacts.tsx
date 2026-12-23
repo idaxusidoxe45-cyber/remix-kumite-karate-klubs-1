@@ -146,7 +146,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
         <img
           src="/assets_gallery/trenini/karate-web-17.webp"
           srcSet="/assets_gallery/trenini/karate-web-17-800w.webp 800w, /assets_gallery/trenini/karate-web-17.webp 1600w"
-          sizes="(max-width: 480px) 200px, (max-width: 640px) 260px, 100vw"
+          sizes="100vw"
           width={1600}
           height={1066}
           alt=""
@@ -230,7 +230,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                             if (submitError) setSubmitError('');
                           }}
                           placeholder="Jūsu vārds"
-                          className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
+                          className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
                         />
                       </div>
                       <div>
@@ -252,7 +252,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                           aria-invalid={Boolean(phoneError) || undefined}
                           aria-describedby={phoneError ? phoneErrorId : undefined}
                           placeholder="+371 29177274"
-                          className={`w-full min-h-[44px] bg-[#0a0a0c] border rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base font-mono focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa] ${
+                          className={`w-full min-h-[44px] bg-[#0a0a0c] border rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base font-mono focus:outline-none focus:border-[#2563eb] ${
                             phoneError ? 'border-red-500' : 'border-slate-600 hover:border-slate-500'
                           }`}
                         />
@@ -287,7 +287,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                           if (submitError) setSubmitError('');
                         }}
                         placeholder="E-pasta adrese"
-                        className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
+                        className="w-full min-h-[44px] bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
                       />
                     </div>
                     <div>
@@ -309,7 +309,7 @@ export default function Contacts({ openTrialModal }: ContactsProps) {
                           if (submitError) setSubmitError('');
                         }}
                         placeholder="Jūsu ziņa"
-                        className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:border-[#2563eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60a5fa]"
+                        className="w-full bg-[#0a0a0c] border border-slate-600 hover:border-slate-500 rounded-xl px-4 py-3 text-white placeholder-slate-400 text-base focus:outline-none focus:border-[#2563eb]"
                       />
                     </div>
                     <label htmlFor="contacts-gdpr" className="flex items-start space-x-3 pt-1 cursor-pointer min-h-[44px]">

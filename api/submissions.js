@@ -176,17 +176,14 @@ async function dispatchOptionalNotification(submission) {
       const validReplyTo =
         submission.email && EMAIL_REGEX.test(submission.email) ? submission.email : undefined;
 
-      const fromAddress = (process.env.RESEND_FROM_EMAIL || '').trim()
-        || 'Kumite Karate Klubs <onboarding@resend.dev>';
-      const emailRes = await fetch('https://api.resend.com/emails', {
+      await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
-          'Idempotency-Key': `submission/${submission.id}`,
         },
         body: JSON.stringify({
-          from: fromAddress,
+          from: 'Kumite Karate Klubs <onboarding@resend.dev>',
           to: [recipient],
           subject,
           html: `<p><strong>Vārds:</strong> ${escapeHtml(submission.name)}</p>${
@@ -198,12 +195,7 @@ async function dispatchOptionalNotification(submission) {
           }`,
           ...(validReplyTo ? { reply_to: validReplyTo } : {}),
         }),
-        signal: AbortSignal.timeout(8000),
       });
-      if (!emailRes.ok) {
-        const errBody = await emailRes.text().catch(() => '');
-        console.error('Resend notification failed:', emailRes.status, errBody.slice(0, 300));
-      }
     }
 
     // Extension point for future Telegram / WhatsApp bot integration:
@@ -240,12 +232,6 @@ export default async function handler(req, res) {
         if (body.website || body.websiteHoneypot) {
           return res.status(200).json({ success: true, ignored: true });
         }
-        if (body.gdprConsent !== true) {
-          return res.status(400).json({
-            success: false,
-            message: 'Nepieciešama piekrišana personas datu apstrādei.',
-          });
-        }
         const ip = getClientIp(req);
         const rl = await checkRateLimit(`sub:${ip}`, 12, 3600);
         if (!rl.allowed) {
@@ -273,10 +259,6 @@ export default async function handler(req, res) {
         message: body.message ? String(body.message).trim().slice(0, 2000) : undefined,
         createdAt: session && body.createdAt ? String(body.createdAt) : new Date().toISOString(),
         status: session && body.status ? String(body.status) : 'new',
-        gdprConsent: body.gdprConsent === true,
-        consentVersion:
-          typeof body.consentVersion === 'string' ? body.consentVersion.slice(0, 32) : undefined,
-        consentAt: body.gdprConsent === true ? new Date().toISOString() : undefined,
       };
 
       // Atomic single-record write: no full-list read-modify-write, so parallel

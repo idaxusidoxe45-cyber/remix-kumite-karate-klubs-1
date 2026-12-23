@@ -7,22 +7,13 @@ const ALLOWED_CATEGORIES = new Set(['trenini', 'eksameni', 'sacensibas', 'nometn
 const MAX_IMAGE_STR_LEN = 2_000_000; // ~1.5 MB binary after base64 overhead (well within 4.5 MB Vercel limit)
 const STORAGE_ERROR_MESSAGE = 'Neizdevās saglabāt izmaiņas datubāzē. Lūdzu, mēģiniet vēlreiz.';
 
-function getCloudName() {
-  return (process.env.CLOUDINARY_CLOUD_NAME || '').trim();
-}
-
-function isAllowedImageUrl(val, cloudName) {
+function isValidImageUrlOrData(val) {
   if (typeof val !== 'string' || !val || val.length > MAX_IMAGE_STR_LEN) return false;
-  if (val.startsWith('/assets_')) return true;
-
-  if (cloudName) {
-    const cloudPrefix = `https://res.cloudinary.com/${cloudName}/image/upload/`;
-    return val.startsWith(cloudPrefix) && !val.includes('..');
-  }
-
-  // Base64 fallback is only for local development without Cloudinary; never accept it in production.
-  return process.env.VERCEL_ENV !== 'production' && process.env.NODE_ENV !== 'production'
-    && /^data:image\/(webp|jpeg|jpg|png);base64,/i.test(val);
+  return (
+    val.startsWith('https://') ||
+    val.startsWith('/assets_') ||
+    /^data:image\/(webp|jpeg|jpg|png);base64,/i.test(val)
+  );
 }
 
 export default async function handler(req, res) {
@@ -56,11 +47,10 @@ export default async function handler(req, res) {
       const cleanImage = String(image || '').trim();
       const cleanFull = fullImage ? String(fullImage).trim() : cleanImage;
 
-      const cloudName = getCloudName();
-      if (!cleanTitle || !isAllowedImageUrl(cleanImage, cloudName) || !isAllowedImageUrl(cleanFull, cloudName)) {
+      if (!cleanTitle || !isValidImageUrlOrData(cleanImage) || !isValidImageUrlOrData(cleanFull)) {
         return res.status(400).json({
           success: false,
-          message: 'Nederīgs nosaukums vai attēla formāts/avots. Atļauti tikai kluba Cloudinary attēli.',
+          message: 'Nederīgs nosaukums vai attēla formāts/izmērs (maks. ~1.5 MB pēc saspiešanas).',
         });
       }
 

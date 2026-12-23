@@ -10,14 +10,14 @@ let cachedProcessSecret = '';
 let resolvedKvSecret = '';
 
 // Same-origin requests are accepted via `host === reqHost`, which also covers every Vercel
-// preview deployment URL. Localhost is trusted only outside Vercel production.
+// preview deployment URL. Do not allow arbitrary third-party *.vercel.app projects here.
 function isAllowedOriginHost(host, reqHost) {
-  const isLocalDev = process.env.VERCEL_ENV !== 'production' && process.env.NODE_ENV !== 'production';
   return (
     (reqHost && host === reqHost) ||
     host === 'kumitekarate.lv' ||
     host === 'www.kumitekarate.lv' ||
-    (isLocalDev && (host === 'localhost' || host === '127.0.0.1'))
+    host === 'localhost' ||
+    host === '127.0.0.1'
   );
 }
 

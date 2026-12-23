@@ -42,17 +42,17 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        onClick={() => setMobileMenuOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/65 xl:hidden transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      />
+      {mobileMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-black/65 xl:hidden animate-fadeIn"
+        />
+      )}
 
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full max-w-full bg-[#0a0a0c] border-b border-[#1e293b]"
+        className="sticky top-0 z-50 w-full max-w-full overflow-x-clip bg-[#0a0a0c]/97 shadow-lg border-b border-[#1e293b]"
       >
         <nav aria-label="Galvenā navigācija">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -62,7 +62,6 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                 to="/"
                 aria-current={currentTab === 'home' ? 'page' : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="Kumite Karate Klubs — sākums"
                 className="flex items-center gap-2 sm:gap-3 cursor-pointer group py-1 min-w-0 sm:flex-shrink-0"
               >
                 <Logo
@@ -70,7 +69,7 @@ export default function Navbar({ currentTab, openTrialModal }: NavbarProps) {
                   className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 group-hover:scale-[1.04] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-lg flex-shrink-0"
                 />
                 <div className="flex flex-col justify-center min-w-0">
-                  <span className="hidden min-[360px]:block font-heading text-[11px] min-[400px]:text-xs sm:text-base md:text-lg xl:text-base 2xl:text-lg font-bold tracking-normal sm:tracking-wider text-white group-hover:text-[#f87171] transition-colors leading-tight uppercase truncate sm:overflow-visible sm:whitespace-nowrap">
+                  <span className="font-heading text-[11px] min-[400px]:text-xs sm:text-base md:text-lg xl:text-base 2xl:text-lg font-bold tracking-normal sm:tracking-wider text-white group-hover:text-[#f87171] transition-colors leading-tight block uppercase truncate sm:overflow-visible sm:whitespace-nowrap">
                     KUMITE KARATE KLUBS
                   </span>
                   <span className="hidden sm:block text-[10px] md:text-[11px] uppercase tracking-wider text-slate-300 font-semibold leading-tight whitespace-nowrap">
